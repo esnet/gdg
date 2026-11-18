@@ -101,50 +101,6 @@ func (_c *GrafanaService_AddUserToOrg_Call) RunAndReturn(run func(role string, o
 	return _c
 }
 
-// ClearAlertNotifications provides a mock function for the type GrafanaService
-func (_mock *GrafanaService) ClearAlertNotifications() error {
-	ret := _mock.Called()
-
-	if len(ret) == 0 {
-		panic("no return value specified for ClearAlertNotifications")
-	}
-
-	var r0 error
-	if returnFunc, ok := ret.Get(0).(func() error); ok {
-		r0 = returnFunc()
-	} else {
-		r0 = ret.Error(0)
-	}
-	return r0
-}
-
-// GrafanaService_ClearAlertNotifications_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ClearAlertNotifications'
-type GrafanaService_ClearAlertNotifications_Call struct {
-	*mock.Call
-}
-
-// ClearAlertNotifications is a helper method to define mock.On call
-func (_e *GrafanaService_Expecter) ClearAlertNotifications() *GrafanaService_ClearAlertNotifications_Call {
-	return &GrafanaService_ClearAlertNotifications_Call{Call: _e.mock.On("ClearAlertNotifications")}
-}
-
-func (_c *GrafanaService_ClearAlertNotifications_Call) Run(run func()) *GrafanaService_ClearAlertNotifications_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		run()
-	})
-	return _c
-}
-
-func (_c *GrafanaService_ClearAlertNotifications_Call) Return(err error) *GrafanaService_ClearAlertNotifications_Call {
-	_c.Call.Return(err)
-	return _c
-}
-
-func (_c *GrafanaService_ClearAlertNotifications_Call) RunAndReturn(run func() error) *GrafanaService_ClearAlertNotifications_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // ClearAlertRules provides a mock function for the type GrafanaService
 func (_mock *GrafanaService) ClearAlertRules(filter outbound.Filter) ([]string, error) {
 	ret := _mock.Called(filter)
@@ -415,6 +371,68 @@ func (_c *GrafanaService_ClearDashboardPermissions_Call) Return(err error) *Graf
 }
 
 func (_c *GrafanaService_ClearDashboardPermissions_Call) RunAndReturn(run func(filterReq outbound.Filter) error) *GrafanaService_ClearDashboardPermissions_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ClearRoutingTrees provides a mock function for the type GrafanaService
+func (_mock *GrafanaService) ClearRoutingTrees(name string) ([]string, error) {
+	ret := _mock.Called(name)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ClearRoutingTrees")
+	}
+
+	var r0 []string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]string)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// GrafanaService_ClearRoutingTrees_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ClearRoutingTrees'
+type GrafanaService_ClearRoutingTrees_Call struct {
+	*mock.Call
+}
+
+// ClearRoutingTrees is a helper method to define mock.On call
+//   - name string
+func (_e *GrafanaService_Expecter) ClearRoutingTrees(name any) *GrafanaService_ClearRoutingTrees_Call {
+	return &GrafanaService_ClearRoutingTrees_Call{Call: _e.mock.On("ClearRoutingTrees", name)}
+}
+
+func (_c *GrafanaService_ClearRoutingTrees_Call) Run(run func(name string)) *GrafanaService_ClearRoutingTrees_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *GrafanaService_ClearRoutingTrees_Call) Return(strings []string, err error) *GrafanaService_ClearRoutingTrees_Call {
+	_c.Call.Return(strings, err)
+	return _c
+}
+
+func (_c *GrafanaService_ClearRoutingTrees_Call) RunAndReturn(run func(name string) ([]string, error)) *GrafanaService_ClearRoutingTrees_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1251,59 +1269,6 @@ func (_c *GrafanaService_DeleteUserFromOrg_Call) RunAndReturn(run func(orgId str
 	return _c
 }
 
-// DownloadAlertNotifications provides a mock function for the type GrafanaService
-func (_mock *GrafanaService) DownloadAlertNotifications() (string, error) {
-	ret := _mock.Called()
-
-	if len(ret) == 0 {
-		panic("no return value specified for DownloadAlertNotifications")
-	}
-
-	var r0 string
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() (string, error)); ok {
-		return returnFunc()
-	}
-	if returnFunc, ok := ret.Get(0).(func() string); ok {
-		r0 = returnFunc()
-	} else {
-		r0 = ret.Get(0).(string)
-	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// GrafanaService_DownloadAlertNotifications_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DownloadAlertNotifications'
-type GrafanaService_DownloadAlertNotifications_Call struct {
-	*mock.Call
-}
-
-// DownloadAlertNotifications is a helper method to define mock.On call
-func (_e *GrafanaService_Expecter) DownloadAlertNotifications() *GrafanaService_DownloadAlertNotifications_Call {
-	return &GrafanaService_DownloadAlertNotifications_Call{Call: _e.mock.On("DownloadAlertNotifications")}
-}
-
-func (_c *GrafanaService_DownloadAlertNotifications_Call) Run(run func()) *GrafanaService_DownloadAlertNotifications_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		run()
-	})
-	return _c
-}
-
-func (_c *GrafanaService_DownloadAlertNotifications_Call) Return(s string, err error) *GrafanaService_DownloadAlertNotifications_Call {
-	_c.Call.Return(s, err)
-	return _c
-}
-
-func (_c *GrafanaService_DownloadAlertNotifications_Call) RunAndReturn(run func() (string, error)) *GrafanaService_DownloadAlertNotifications_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // DownloadAlertRules provides a mock function for the type GrafanaService
 func (_mock *GrafanaService) DownloadAlertRules(filter outbound.Filter) ([]string, error) {
 	ret := _mock.Called(filter)
@@ -1965,6 +1930,68 @@ func (_c *GrafanaService_DownloadOrganizations_Call) RunAndReturn(run func(filte
 	return _c
 }
 
+// DownloadRoutingTrees provides a mock function for the type GrafanaService
+func (_mock *GrafanaService) DownloadRoutingTrees(name string) ([]string, error) {
+	ret := _mock.Called(name)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DownloadRoutingTrees")
+	}
+
+	var r0 []string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]string)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// GrafanaService_DownloadRoutingTrees_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DownloadRoutingTrees'
+type GrafanaService_DownloadRoutingTrees_Call struct {
+	*mock.Call
+}
+
+// DownloadRoutingTrees is a helper method to define mock.On call
+//   - name string
+func (_e *GrafanaService_Expecter) DownloadRoutingTrees(name any) *GrafanaService_DownloadRoutingTrees_Call {
+	return &GrafanaService_DownloadRoutingTrees_Call{Call: _e.mock.On("DownloadRoutingTrees", name)}
+}
+
+func (_c *GrafanaService_DownloadRoutingTrees_Call) Run(run func(name string)) *GrafanaService_DownloadRoutingTrees_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *GrafanaService_DownloadRoutingTrees_Call) Return(strings []string, err error) *GrafanaService_DownloadRoutingTrees_Call {
+	_c.Call.Return(strings, err)
+	return _c
+}
+
+func (_c *GrafanaService_DownloadRoutingTrees_Call) RunAndReturn(run func(name string) ([]string, error)) *GrafanaService_DownloadRoutingTrees_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // DownloadTeams provides a mock function for the type GrafanaService
 func (_mock *GrafanaService) DownloadTeams(filter outbound.Filter) map[*models.TeamDTO][]*models.TeamMemberDTO {
 	ret := _mock.Called(filter)
@@ -2505,61 +2532,6 @@ func (_c *GrafanaService_IsEnterprise_Call) Return(b bool) *GrafanaService_IsEnt
 }
 
 func (_c *GrafanaService_IsEnterprise_Call) RunAndReturn(run func() bool) *GrafanaService_IsEnterprise_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// ListAlertNotifications provides a mock function for the type GrafanaService
-func (_mock *GrafanaService) ListAlertNotifications() (*models.Route, error) {
-	ret := _mock.Called()
-
-	if len(ret) == 0 {
-		panic("no return value specified for ListAlertNotifications")
-	}
-
-	var r0 *models.Route
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() (*models.Route, error)); ok {
-		return returnFunc()
-	}
-	if returnFunc, ok := ret.Get(0).(func() *models.Route); ok {
-		r0 = returnFunc()
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*models.Route)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// GrafanaService_ListAlertNotifications_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListAlertNotifications'
-type GrafanaService_ListAlertNotifications_Call struct {
-	*mock.Call
-}
-
-// ListAlertNotifications is a helper method to define mock.On call
-func (_e *GrafanaService_Expecter) ListAlertNotifications() *GrafanaService_ListAlertNotifications_Call {
-	return &GrafanaService_ListAlertNotifications_Call{Call: _e.mock.On("ListAlertNotifications")}
-}
-
-func (_c *GrafanaService_ListAlertNotifications_Call) Run(run func()) *GrafanaService_ListAlertNotifications_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		run()
-	})
-	return _c
-}
-
-func (_c *GrafanaService_ListAlertNotifications_Call) Return(route *models.Route, err error) *GrafanaService_ListAlertNotifications_Call {
-	_c.Call.Return(route, err)
-	return _c
-}
-
-func (_c *GrafanaService_ListAlertNotifications_Call) RunAndReturn(run func() (*models.Route, error)) *GrafanaService_ListAlertNotifications_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -3349,6 +3321,68 @@ func (_c *GrafanaService_ListOrganizations_Call) RunAndReturn(run func(filter ou
 	return _c
 }
 
+// ListRoutingTrees provides a mock function for the type GrafanaService
+func (_mock *GrafanaService) ListRoutingTrees(name string) ([]*domain.RoutingTreeGdg, error) {
+	ret := _mock.Called(name)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListRoutingTrees")
+	}
+
+	var r0 []*domain.RoutingTreeGdg
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]*domain.RoutingTreeGdg, error)); ok {
+		return returnFunc(name)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []*domain.RoutingTreeGdg); ok {
+		r0 = returnFunc(name)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]*domain.RoutingTreeGdg)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// GrafanaService_ListRoutingTrees_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListRoutingTrees'
+type GrafanaService_ListRoutingTrees_Call struct {
+	*mock.Call
+}
+
+// ListRoutingTrees is a helper method to define mock.On call
+//   - name string
+func (_e *GrafanaService_Expecter) ListRoutingTrees(name any) *GrafanaService_ListRoutingTrees_Call {
+	return &GrafanaService_ListRoutingTrees_Call{Call: _e.mock.On("ListRoutingTrees", name)}
+}
+
+func (_c *GrafanaService_ListRoutingTrees_Call) Run(run func(name string)) *GrafanaService_ListRoutingTrees_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *GrafanaService_ListRoutingTrees_Call) Return(routingTreeGdgs []*domain.RoutingTreeGdg, err error) *GrafanaService_ListRoutingTrees_Call {
+	_c.Call.Return(routingTreeGdgs, err)
+	return _c
+}
+
+func (_c *GrafanaService_ListRoutingTrees_Call) RunAndReturn(run func(name string) ([]*domain.RoutingTreeGdg, error)) *GrafanaService_ListRoutingTrees_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // ListServiceAccounts provides a mock function for the type GrafanaService
 func (_mock *GrafanaService) ListServiceAccounts() []*domain.ServiceAccountDTOWithTokens {
 	ret := _mock.Called()
@@ -3878,61 +3912,6 @@ func (_c *GrafanaService_UpdateUserInOrg_Call) Return(err error) *GrafanaService
 }
 
 func (_c *GrafanaService_UpdateUserInOrg_Call) RunAndReturn(run func(role string, orgSlug string, userId int64) error) *GrafanaService_UpdateUserInOrg_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// UploadAlertNotifications provides a mock function for the type GrafanaService
-func (_mock *GrafanaService) UploadAlertNotifications() (*models.Route, error) {
-	ret := _mock.Called()
-
-	if len(ret) == 0 {
-		panic("no return value specified for UploadAlertNotifications")
-	}
-
-	var r0 *models.Route
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() (*models.Route, error)); ok {
-		return returnFunc()
-	}
-	if returnFunc, ok := ret.Get(0).(func() *models.Route); ok {
-		r0 = returnFunc()
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*models.Route)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// GrafanaService_UploadAlertNotifications_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UploadAlertNotifications'
-type GrafanaService_UploadAlertNotifications_Call struct {
-	*mock.Call
-}
-
-// UploadAlertNotifications is a helper method to define mock.On call
-func (_e *GrafanaService_Expecter) UploadAlertNotifications() *GrafanaService_UploadAlertNotifications_Call {
-	return &GrafanaService_UploadAlertNotifications_Call{Call: _e.mock.On("UploadAlertNotifications")}
-}
-
-func (_c *GrafanaService_UploadAlertNotifications_Call) Run(run func()) *GrafanaService_UploadAlertNotifications_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		run()
-	})
-	return _c
-}
-
-func (_c *GrafanaService_UploadAlertNotifications_Call) Return(route *models.Route, err error) *GrafanaService_UploadAlertNotifications_Call {
-	_c.Call.Return(route, err)
-	return _c
-}
-
-func (_c *GrafanaService_UploadAlertNotifications_Call) RunAndReturn(run func() (*models.Route, error)) *GrafanaService_UploadAlertNotifications_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -4666,6 +4645,68 @@ func (_c *GrafanaService_UploadOrganizations_Call) Return(strings []string) *Gra
 }
 
 func (_c *GrafanaService_UploadOrganizations_Call) RunAndReturn(run func(filter outbound.Filter) []string) *GrafanaService_UploadOrganizations_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UploadRoutingTrees provides a mock function for the type GrafanaService
+func (_mock *GrafanaService) UploadRoutingTrees(name string) ([]string, error) {
+	ret := _mock.Called(name)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UploadRoutingTrees")
+	}
+
+	var r0 []string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]string)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// GrafanaService_UploadRoutingTrees_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UploadRoutingTrees'
+type GrafanaService_UploadRoutingTrees_Call struct {
+	*mock.Call
+}
+
+// UploadRoutingTrees is a helper method to define mock.On call
+//   - name string
+func (_e *GrafanaService_Expecter) UploadRoutingTrees(name any) *GrafanaService_UploadRoutingTrees_Call {
+	return &GrafanaService_UploadRoutingTrees_Call{Call: _e.mock.On("UploadRoutingTrees", name)}
+}
+
+func (_c *GrafanaService_UploadRoutingTrees_Call) Run(run func(name string)) *GrafanaService_UploadRoutingTrees_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *GrafanaService_UploadRoutingTrees_Call) Return(strings []string, err error) *GrafanaService_UploadRoutingTrees_Call {
+	_c.Call.Return(strings, err)
+	return _c
+}
+
+func (_c *GrafanaService_UploadRoutingTrees_Call) RunAndReturn(run func(name string) ([]string, error)) *GrafanaService_UploadRoutingTrees_Call {
 	_c.Call.Return(run)
 	return _c
 }
