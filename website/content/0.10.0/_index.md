@@ -14,4 +14,4 @@ seo:
 
 GDG is a tool used to manage dashboards, connections, orgs and various entities of the Grafana application.
 
-[Get started](/gdg/0.10.0/gdg/getting_started/) with the docs.
+[Get started]({{% relref "gdg/getting_started.md" %}}) with the docs.
