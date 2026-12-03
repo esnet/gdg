@@ -1,0 +1,144 @@
+internal/adapter/grafana/alerting/service.go
+  h_5c3111fc5355aa 1-9,10,13,17-24,25-26,27-29,30
+internal/adapter/grafana/api/organizations_test.go
+  h_5c3111fc5355aa 9,11,14,37-40,65,69,79,83,96,100,112,116,119-150,151,152-153,154,155-156,157,158-159,160,161-162,163,164-170,171,172-203,204,205,223,227
+internal/adapter/grafana/core/service.go
+  h_5c3111fc5355aa 1-6,18,20,32,34-43,46-62,63-67,70-92,96-98,115-120,122,133,138-139,146-147,151,163-166,173,175,180,183,188,193-194,200-205,211-213,215,218-220,228,243,246,249,276,278,280,284,293,296,307-309,312-314,320-322,325,327-328,392-393,395,403,407,418-421,422,423,424-425,426,427,428-435,436-437,438-439,440,441-442,443-444,445-446,447,448-453,454,455,456,457-459,460-461,462-465,466-467,468-481,482,483-484,485,486-520,521,522-525,526-527,528,529,530-532,533,534-552,554
+internal/adapter/grafana/api/gdg_api.go
+  h_5c3111fc5355aa 4-5,15,17-20,21-22,24-26,34,38,45,50,53-54,57-58,91,94
+go.mod
+  h_5c3111fc5355aa 8,12-15,18,27,38-42,44,52,54,59,61,64,68-69,72,74-88,113,122,127,129,131,147,155,164-165,175-176,186-187,208,213,225,239-240,242-243,250-253,258
+internal/ports/outbound/api_alerting.go
+  h_5c3111fc5355aa 14,17-19,20,21,22-23,58-63,64-75,76,77-80,81
+internal/adapter/grafana/extended/extended.go
+  h_5c3111fc5355aa 18,20-22,24,26
+go.sum
+  h_5c3111fc5355aa 5-6,13-14,19-20,29,32,37-38,41,48-49,60-61,72-73,76,79-80,91,94-95,98,105-106,109-110,113-114,117-118,121-122,125-126,129-130,133-134,137-138,141-142,145-146,149-150,153-154,157-158,161-162,165-166,169-170,173-174,177-178,191-192,246-247,274-275,288-289,294-295,300-301,338,341,344-345,381-382,389-390,403-404,419-420,423-424,451-452,455-456,482-483,486-487,547-548,562-563,578-579,587-588,597-598,601-602,613-614,633,652-653,657-658,661-662,669-670,673-674,677-678,701-702,705-706,709-710,713-714,740-741
+internal/config/config_domain/gdg_config.go
+  h_5c3111fc5355aa 4,9,32,189-206
+internal/config/config_domain/gdg_config_test.go
+  h_5c3111fc5355aa 5,8,10-11,15-80
+internal/adapter/grafana/api/dashboard_service.go
+  h_5c3111fc5355aa 9,71,75,78-79,81-82,130,133-134,139,195
+internal/adapter/grafana/api/dashboards_v2.go
+  h_5c3111fc5355aa 25,28,52,94,96,112,115,120,138,164,183,224,255
+internal/adapter/grafana/api/dashboards_v2_client.go
+  h_5c3111fc5355aa 17-21,22,24,28-29,30,31-34,36,37-38,72-74,76
+internal/adapter/grafana/api/helpers_test.go
+  h_5c3111fc5355aa 217,221-222,234
+internal/adapter/grafana/api/cipher_helper.go
+  h_5c3111fc5355aa 6,15
+internal/adapter/grafana/api/dashboards_v2_client_test.go
+  h_5c3111fc5355aa 9,55-58,90,109,137,161
+internal/adapter/grafana/core/folders_pagination_test.go
+  h_5c3111fc5355aa 1-15,78,93,103,128
+internal/adapter/grafana/api/dashboards.go
+  h_5c3111fc5355aa 187,236,240,255,259,318-319,363,366,377,415,427
+internal/adapter/grafana/api/teams.go
+  h_5c3111fc5355aa 81,84,91,103,105,116-117,131,159-160
+internal/adapter/grafana/api/connections.go
+  h_5c3111fc5355aa 83,85,94,124,126,156-158,166,168,173,187,189-190
+internal/adapter/grafana/api/license.go
+  h_5c3111fc5355aa 3-5
+internal/adapter/grafana/api/login_test.go
+  h_5c3111fc5355aa 34,38,43,48,51,55,61,65,70
+internal/adapter/grafana/api/login.go
+  h_5c3111fc5355aa 10-11,14-15,19,24
+internal/adapter/grafana/api/folders.go
+  h_5c3111fc5355aa 15,32-33,35,56-57,73-74,79,81,117,145-146,162-163,224-225,230,232,250,280,320,344,380-381,390-391,430-434
+internal/adapter/grafana/api/org_preferences.go
+  h_5c3111fc5355aa 13,16,25,40
+internal/adapter/grafana/core/folders.go
+  h_5c3111fc5355aa 1-6,7,8-14,15-16,17-94,95-117,118,119-141
+internal/adapter/grafana/api/libraryelements.go
+  h_5c3111fc5355aa 86,102,106,133,161,174,176,195-197,202,209,217,223,264
+test/server_info_test.go
+  h_5c3111fc5355aa 9,40-42,44,46
+internal/adapter/grafana/api/organizations.go
+  h_5c3111fc5355aa 131,136,143,151,155,170,185,189,202,205,210,230,242,247,287,303-304,316,324-325,336,338,391,409,449,519
+.gitignore
+  h_5c3111fc5355aa 18
+internal/adapter/grafana/api/connection_permissions.go
+  h_5c3111fc5355aa 71-72,117-118,123,125
+internal/adapter/grafana/api/server.go
+  h_5c3111fc5355aa 3-4
+internal/adapter/grafana/api/client_test.go
+  h_5c3111fc5355aa 40
+internal/adapter/grafana/api/user.go
+  h_5c3111fc5355aa 98,104,110,125-126,142,144,159,203
+internal/adapter/grafana/api/dashboard_permissions.go
+  h_5c3111fc5355aa 56,60-62,64,77,92,422,424
+cli/backup/alerting_alertrules.go
+  h_5c3111fc5355aa 12,31
+cli/backup/alerting_templates.go
+  h_5c3111fc5355aa 10,53,83,114,151
+internal/adapter/grafana/alerting/contactpoints.go
+  h_5c3111fc5355aa 1-194
+internal/adapter/grafana/alerting/notifications.go
+  h_5c3111fc5355aa 1,19,24,29,33,41-42,50-51,61,68-69,78,82
+internal/adapter/grafana/alerting/rules.go
+  h_5c3111fc5355aa 1,22-23,30-31,36,47-48,79,87-88,92,105,110,129,146,151,163-165,169,173,179,194,199,205,209,218-219,227
+internal/adapter/grafana/alerting/rules_filters.go
+  h_5c3111fc5355aa 1,37,169,194
+internal/adapter/grafana/alerting/templates.go
+  h_5c3111fc5355aa 1,36-37,57,62,67,71,78,80,94-95,103,113,119,128-129,149
+internal/adapter/grafana/alerting/timings.go
+  h_5c3111fc5355aa 1,18,23,28,32,40-41,49-50,57,67,74,83-84,97,102
+internal/ports/outbound/grafana_api.go
+  h_5c3111fc5355aa 83-85
+internal/ports/outbound/mocks/AlertingService.go
+  h_5c3111fc5355aa 1-307,308-369,370-650,651,652-653,654-660,661-662,663,664-665,666-670,671-672,673-684,685-687,688-689,690,691,692-698,699-707,708,709-712,713-998,999-1002,1003-1004,1005-1011,1012-1013,1014,1015-1016,1017-1021,1022-1023,1024-1035,1036-1038,1039-1040,1041,1042,1043-1049,1050-1058,1059,1060,1061-1351,1352-1413
+internal/ports/outbound/mocks/FoldersApi.go
+  h_5c3111fc5355aa 200-261
+internal/ports/outbound/mocks/GrafanaService.go
+  h_5c3111fc5355aa 422-483,2030,2031-2032,2033-2039,2040-2041,2042,2043-2044,2045-2049,2050-2051,2052-2063,2064-2066,2067-2068,2069,2070,2071-2077,2078-2086,2087,2088-2091,2246-2307,3476,3477-3478,3479-3485,3486-3487,3488,3489-3490,3491-3495,3496-3497,3498-3509,3510-3512,3513-3514,3515,3516,3517-3523,3524-3532,3533,3534-3537,4859-4920
+internal/ports/outbound/mocks/LookupProvider.go
+  h_5c3111fc5355aa 1-96
+internal/ports/outbound/mocks/LookupResolver.go
+  h_5c3111fc5355aa 1-96
+internal/ports/outbound/mocks/LookupService.go
+  h_5c3111fc5355aa 1-131
+test/alerting_rules_test.go
+  h_5c3111fc5355aa 10,39,74,211,267,290,331,370
+test/alerting_templates_test.go
+  h_5c3111fc5355aa 11,40,43,48,52,55,62,65,71,96,148,160,165,171,179,182,187,193,199
+cli/backup/alerting.go
+  h_5c3111fc5355aa 24
+cli/backup/alerting_routingtree.go
+  h_5c3111fc5355aa 13-18,19-21,22-23,25,29,30,33-34,35-36,44-49,50-51,60,61,62,66,68-69,71-73,75-79,85-86,95,96,97,101,103-108,110-114,119-160,161-162,163-173,174-176,177-199
+cli/backup/alerting_routingtree_test.go
+  h_5c3111fc5355aa 1-52,53,54-63,64,65-81,82,83-116,117-139,140-155,156,157-166,167,168-196,197-356,357-381,382-400
+internal/adapter/grafana/alerting/routing_trees.go
+  h_5c3111fc5355aa 1-7,8,9-11,12,13,14-15,16-17,18-28,29-32,33-45,46,47-48,49-53,54-57,58-62,63-68,69-70,71-79,80,81-87,88-138,139,140-155,156,157-181,182,183-194,195-209,210,211,212-219,220,221-225,226-228,229-230
+internal/adapter/grafana/alerting/routing_trees_client.go
+  h_5c3111fc5355aa 1-34
+internal/adapter/grafana/alerting/routing_trees_client_test.go
+  h_5c3111fc5355aa 1-102
+internal/adapter/grafana/alerting/routing_trees_test.go
+  h_5c3111fc5355aa 1-9,10,11-12,13,14-72,73,74-90,91-119,120-136,137,138-165,166,167-170,171-322,323-325,326,327,328-329,330-336,337-338,339,340,341-345,346,347-348,349-362,363,364-370,371-381,382-384,385-386,387-389,390-397,398-402,403,404-406,407-418,419-446,447-448,449,450-454,455-465,466,467,468,469-504,505-545,546-547,548,549,550-570,571-573,574-576,577
+internal/domain/resource_type.go
+  h_5c3111fc5355aa 28,42
+internal/domain/resource_type_test.go
+  h_5c3111fc5355aa 23,47
+internal/domain/routing_tree.go
+  h_5c3111fc5355aa 1-16,17-21,22-23,24-34,35-95
+internal/domain/routing_tree_test.go
+  h_5c3111fc5355aa 1-13,14,15-81,82-90,91-100
+internal/ports/outbound/mocks/AlertRoutingTrees.go
+  h_5c3111fc5355aa 1-38,39-100,101,102-103,104-110,111-112,113,114-115,116-120,121-122,123-134,135-137,138-139,140,141,142-148,149-157,158,159-163,164-165,166-172,173-174,175,176-177,178-182,183-184,185-196,197-199,200-201,202,203,204-210,211-219,220-282,283-285
+internal/ports/outbound/mocks/AlertingApi.go
+  h_5c3111fc5355aa 308-369,651,652-653,654-660,661-662,663,664-665,666-670,671-672,673-684,685-687,688-689,690,691,692-698,699-707,708,709-712,1002,1003-1004,1005-1011,1012-1013,1014,1015-1016,1017-1021,1022-1023,1024-1035,1036-1038,1039-1040,1041,1042,1043-1049,1050-1058,1059,1060-1063,1352-1413
+website/content/current/usage_guide/backup_guide.md
+  h_5c3111fc5355aa 68-69,70,71-74,75-78,79,80-83,84-85,86,89-90,91-92,94-97,100-105,109,110,111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "483e8266eed9e034bce24d37f752bee7eedc4f50",
+  "prompts": {},
+  "humans": {
+    "h_5c3111fc5355aa": {
+      "author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
