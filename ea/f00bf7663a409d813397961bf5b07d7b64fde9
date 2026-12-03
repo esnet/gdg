@@ -1,0 +1,15 @@
+website/content/current/releases/gdg_0.10.md
+  h_5c3111fc5355aa 13,15-19,21-24,26-37,40-65,77,119-127
+  h_5c3111fc5355aa 14,20,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "eaf00bf7663a409d813397961bf5b07d7b64fde9",
+  "prompts": {},
+  "humans": {
+    "h_5c3111fc5355aa": {
+      "author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
