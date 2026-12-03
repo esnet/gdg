@@ -1,0 +1,22 @@
+internal/config/config_domain/gdg_config.go
+  h_5c3111fc5355aa 191
+internal/adapter/grafana/extended/extended.go
+  h_5c3111fc5355aa 8
+internal/adapter/grafana/core/service.go
+  h_5c3111fc5355aa 28
+go.mod
+  h_5c3111fc5355aa 23
+go.sum
+  h_5c3111fc5355aa 22,24,30,58,70,74,261,263,303-304,519
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4f345b0bb862b30bd5e10196e1d884977b23794d",
+  "prompts": {},
+  "humans": {
+    "h_5c3111fc5355aa": {
+      "author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
