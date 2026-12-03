@@ -1,0 +1,91 @@
+website/content/0.10.0/gdg/configuration/structure.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-69
+website/content/0.10.0/developer/contributing.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-50
+website/content/0.10.0/gdg/faq.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-61
+website/content/0.10.0/gdg/configuration/global.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-61
+website/content/0.10.0/releases/gdg_0.10.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-127
+website/content/0.10.0/gdg/_index.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-6
+website/content/0.10.0/cookbook/_index.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-6
+website/content/0.10.0/cookbook/K8_crontab.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-70
+website/content/0.10.0/usage_guide/tools_guide.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-185
+website/content/0.10.0/templating/configuration/structure.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-56
+website/content/0.10.0/developer/developer.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-41
+website/content/0.10.0/_index.md
+  s_cf2e603077fd71::t_d1153dc096fb40 21
+  s_cf2e603077fd71::t_9c220c8e65deca 1-8,11-13,18-20
+  s_cf2e603077fd71::t_e91384e33f2e27 9-10,14-17
+website/content/0.10.0/usage_guide/other_commands.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-40
+website/content/0.10.0/gdg/getting_started.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-182
+website/content/0.10.0/releases/_index.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-6
+website/content/0.10.0/releases/gdg_0.9.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-188
+website/content/0.10.0/gdg/configuration/_index.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-6
+website/content/0.10.0/gdg/installation.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-100
+website/content/0.10.0/tutorials/_index.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-6
+website/content/0.10.0/gdg/configuration/storage.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-104
+website/content/0.10.0/usage_guide/backup_guide.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-458
+website/content/0.10.0/templating/_index.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-6
+website/content/0.10.0/developer/_index.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-6
+website/content/0.10.0/tutorials/orgs_auth.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-214
+website/content/0.10.0/gdg/configuration/debugging.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-62
+website/content/0.10.0/gdg/configuration/contexts.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-195
+website/content/0.10.0/tutorials/library_elements.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-187
+website/content/0.10.0/gdg/configuration/plugins.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-174
+website/config/_default/languages.toml
+  s_cf2e603077fd71::t_91681bd75f51c2 49-52,73
+  s_cf2e603077fd71::t_b48c082205d0f5 18-21,27-48,57,69-72
+  s_cf2e603077fd71::t_1e9c2326ddb1e3 17
+website/content/0.10.0/usage_guide/enterprise_guide.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-146
+website/content/0.10.0/templating/configuration/_index.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-6
+website/content/0.10.0/usage_guide/_index.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-6
+website/content/0.10.0/cookbook/docker_example.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-35
+website/content/0.10.0/gdg/configuration/secure_fields.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-27
+website/content/0.10.0/templating/description.md
+  s_cf2e603077fd71::t_9c220c8e65deca 1-174
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e7c074b45802a92b1f615d725f306d1a31146b85",
+  "prompts": {},
+  "sessions": {
+    "s_cf2e603077fd71": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc293aabbffed38AcqvgjSl31E",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
