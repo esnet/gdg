@@ -41,11 +41,22 @@ type AlertTemplates interface {
 	UploadAlertTemplates(filter Filter) ([]string, error)
 }
 
+// AlertTimings covers the App Platform (K8s-style) TimeInterval API
+// (notifications.alerting.grafana.app/v1beta1, resource "timeintervals").
+// This supersedes the legacy /api/v1/provisioning/mute-timings endpoint.
+//
+// Every method accepts a name filter: pass "" to operate on every time
+// interval, or a specific metadata.name to scope the operation to just
+// that interval.
+//
+// UploadAlertTimings makes the server fully reflect local storage: it
+// creates/updates every matching local interval, then removes any matching
+// server-side interval that has no local file.
 type AlertTimings interface {
-	DownloadAlertTimings() (string, error)
-	ListAlertTimings() ([]*models.MuteTimeInterval, error)
-	ClearAlertTimings() error
-	UploadAlertTimings() ([]string, error)
+	DownloadAlertTimings(name string) ([]string, error)
+	ListAlertTimings(name string) ([]*customModels.TimeIntervalGdg, error)
+	ClearAlertTimings(name string) ([]string, error)
+	UploadAlertTimings(name string) ([]string, error)
 }
 
 // AlertRoutingTrees covers the App Platform (K8s-style) notification routing

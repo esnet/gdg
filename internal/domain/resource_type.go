@@ -26,6 +26,7 @@ const (
 	AlertingResource             ResourceType = "alerting"
 	AlertingRulesResource        ResourceType = "alerting-rules"
 	RoutingTreeResource          ResourceType = "alerting-routing-trees"
+	TimeIntervalResource         ResourceType = "alerting-time-intervals"
 )
 
 var orgNamespacedResource = map[ResourceType]bool{
@@ -40,6 +41,7 @@ var orgNamespacedResource = map[ResourceType]bool{
 	AlertingResource:             true,
 	AlertingRulesResource:        true,
 	RoutingTreeResource:          true,
+	TimeIntervalResource:         true,
 }
 
 // isNamespaced returns true if the resource type is namespaced

@@ -226,20 +226,31 @@ func (_c *GrafanaService_ClearAlertTemplates_Call) RunAndReturn(run func(filter 
 }
 
 // ClearAlertTimings provides a mock function for the type GrafanaService
-func (_mock *GrafanaService) ClearAlertTimings() error {
-	ret := _mock.Called()
+func (_mock *GrafanaService) ClearAlertTimings(name string) ([]string, error) {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
 		panic("no return value specified for ClearAlertTimings")
 	}
 
-	var r0 error
-	if returnFunc, ok := ret.Get(0).(func() error); ok {
-		r0 = returnFunc()
-	} else {
-		r0 = ret.Error(0)
+	var r0 []string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
 	}
-	return r0
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]string)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
 }
 
 // GrafanaService_ClearAlertTimings_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ClearAlertTimings'
@@ -248,23 +259,30 @@ type GrafanaService_ClearAlertTimings_Call struct {
 }
 
 // ClearAlertTimings is a helper method to define mock.On call
-func (_e *GrafanaService_Expecter) ClearAlertTimings() *GrafanaService_ClearAlertTimings_Call {
-	return &GrafanaService_ClearAlertTimings_Call{Call: _e.mock.On("ClearAlertTimings")}
+//   - name string
+func (_e *GrafanaService_Expecter) ClearAlertTimings(name any) *GrafanaService_ClearAlertTimings_Call {
+	return &GrafanaService_ClearAlertTimings_Call{Call: _e.mock.On("ClearAlertTimings", name)}
 }
 
-func (_c *GrafanaService_ClearAlertTimings_Call) Run(run func()) *GrafanaService_ClearAlertTimings_Call {
+func (_c *GrafanaService_ClearAlertTimings_Call) Run(run func(name string)) *GrafanaService_ClearAlertTimings_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
 
-func (_c *GrafanaService_ClearAlertTimings_Call) Return(err error) *GrafanaService_ClearAlertTimings_Call {
-	_c.Call.Return(err)
+func (_c *GrafanaService_ClearAlertTimings_Call) Return(strings []string, err error) *GrafanaService_ClearAlertTimings_Call {
+	_c.Call.Return(strings, err)
 	return _c
 }
 
-func (_c *GrafanaService_ClearAlertTimings_Call) RunAndReturn(run func() error) *GrafanaService_ClearAlertTimings_Call {
+func (_c *GrafanaService_ClearAlertTimings_Call) RunAndReturn(run func(name string) ([]string, error)) *GrafanaService_ClearAlertTimings_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1392,25 +1410,27 @@ func (_c *GrafanaService_DownloadAlertTemplates_Call) RunAndReturn(run func(filt
 }
 
 // DownloadAlertTimings provides a mock function for the type GrafanaService
-func (_mock *GrafanaService) DownloadAlertTimings() (string, error) {
-	ret := _mock.Called()
+func (_mock *GrafanaService) DownloadAlertTimings(name string) ([]string, error) {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
 		panic("no return value specified for DownloadAlertTimings")
 	}
 
-	var r0 string
+	var r0 []string
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() (string, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
 	}
-	if returnFunc, ok := ret.Get(0).(func() string); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
 	} else {
-		r0 = ret.Get(0).(string)
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]string)
+		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -1423,23 +1443,30 @@ type GrafanaService_DownloadAlertTimings_Call struct {
 }
 
 // DownloadAlertTimings is a helper method to define mock.On call
-func (_e *GrafanaService_Expecter) DownloadAlertTimings() *GrafanaService_DownloadAlertTimings_Call {
-	return &GrafanaService_DownloadAlertTimings_Call{Call: _e.mock.On("DownloadAlertTimings")}
+//   - name string
+func (_e *GrafanaService_Expecter) DownloadAlertTimings(name any) *GrafanaService_DownloadAlertTimings_Call {
+	return &GrafanaService_DownloadAlertTimings_Call{Call: _e.mock.On("DownloadAlertTimings", name)}
 }
 
-func (_c *GrafanaService_DownloadAlertTimings_Call) Run(run func()) *GrafanaService_DownloadAlertTimings_Call {
+func (_c *GrafanaService_DownloadAlertTimings_Call) Run(run func(name string)) *GrafanaService_DownloadAlertTimings_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
 
-func (_c *GrafanaService_DownloadAlertTimings_Call) Return(s string, err error) *GrafanaService_DownloadAlertTimings_Call {
-	_c.Call.Return(s, err)
+func (_c *GrafanaService_DownloadAlertTimings_Call) Return(strings []string, err error) *GrafanaService_DownloadAlertTimings_Call {
+	_c.Call.Return(strings, err)
 	return _c
 }
 
-func (_c *GrafanaService_DownloadAlertTimings_Call) RunAndReturn(run func() (string, error)) *GrafanaService_DownloadAlertTimings_Call {
+func (_c *GrafanaService_DownloadAlertTimings_Call) RunAndReturn(run func(name string) ([]string, error)) *GrafanaService_DownloadAlertTimings_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -2661,27 +2688,27 @@ func (_c *GrafanaService_ListAlertTemplates_Call) RunAndReturn(run func(filter o
 }
 
 // ListAlertTimings provides a mock function for the type GrafanaService
-func (_mock *GrafanaService) ListAlertTimings() ([]*models.MuteTimeInterval, error) {
-	ret := _mock.Called()
+func (_mock *GrafanaService) ListAlertTimings(name string) ([]*domain.TimeIntervalGdg, error) {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
 		panic("no return value specified for ListAlertTimings")
 	}
 
-	var r0 []*models.MuteTimeInterval
+	var r0 []*domain.TimeIntervalGdg
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() ([]*models.MuteTimeInterval, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) ([]*domain.TimeIntervalGdg, error)); ok {
+		return returnFunc(name)
 	}
-	if returnFunc, ok := ret.Get(0).(func() []*models.MuteTimeInterval); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) []*domain.TimeIntervalGdg); ok {
+		r0 = returnFunc(name)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]*models.MuteTimeInterval)
+			r0 = ret.Get(0).([]*domain.TimeIntervalGdg)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -2694,23 +2721,30 @@ type GrafanaService_ListAlertTimings_Call struct {
 }
 
 // ListAlertTimings is a helper method to define mock.On call
-func (_e *GrafanaService_Expecter) ListAlertTimings() *GrafanaService_ListAlertTimings_Call {
-	return &GrafanaService_ListAlertTimings_Call{Call: _e.mock.On("ListAlertTimings")}
+//   - name string
+func (_e *GrafanaService_Expecter) ListAlertTimings(name any) *GrafanaService_ListAlertTimings_Call {
+	return &GrafanaService_ListAlertTimings_Call{Call: _e.mock.On("ListAlertTimings", name)}
 }
 
-func (_c *GrafanaService_ListAlertTimings_Call) Run(run func()) *GrafanaService_ListAlertTimings_Call {
+func (_c *GrafanaService_ListAlertTimings_Call) Run(run func(name string)) *GrafanaService_ListAlertTimings_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
 
-func (_c *GrafanaService_ListAlertTimings_Call) Return(muteTimeIntervals []*models.MuteTimeInterval, err error) *GrafanaService_ListAlertTimings_Call {
-	_c.Call.Return(muteTimeIntervals, err)
+func (_c *GrafanaService_ListAlertTimings_Call) Return(timeIntervalGdgs []*domain.TimeIntervalGdg, err error) *GrafanaService_ListAlertTimings_Call {
+	_c.Call.Return(timeIntervalGdgs, err)
 	return _c
 }
 
-func (_c *GrafanaService_ListAlertTimings_Call) RunAndReturn(run func() ([]*models.MuteTimeInterval, error)) *GrafanaService_ListAlertTimings_Call {
+func (_c *GrafanaService_ListAlertTimings_Call) RunAndReturn(run func(name string) ([]*domain.TimeIntervalGdg, error)) *GrafanaService_ListAlertTimings_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -4041,8 +4075,8 @@ func (_c *GrafanaService_UploadAlertTemplates_Call) RunAndReturn(run func(filter
 }
 
 // UploadAlertTimings provides a mock function for the type GrafanaService
-func (_mock *GrafanaService) UploadAlertTimings() ([]string, error) {
-	ret := _mock.Called()
+func (_mock *GrafanaService) UploadAlertTimings(name string) ([]string, error) {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
 		panic("no return value specified for UploadAlertTimings")
@@ -4050,18 +4084,18 @@ func (_mock *GrafanaService) UploadAlertTimings() ([]string, error) {
 
 	var r0 []string
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() ([]string, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
 	}
-	if returnFunc, ok := ret.Get(0).(func() []string); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]string)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -4074,13 +4108,20 @@ type GrafanaService_UploadAlertTimings_Call struct {
 }
 
 // UploadAlertTimings is a helper method to define mock.On call
-func (_e *GrafanaService_Expecter) UploadAlertTimings() *GrafanaService_UploadAlertTimings_Call {
-	return &GrafanaService_UploadAlertTimings_Call{Call: _e.mock.On("UploadAlertTimings")}
+//   - name string
+func (_e *GrafanaService_Expecter) UploadAlertTimings(name any) *GrafanaService_UploadAlertTimings_Call {
+	return &GrafanaService_UploadAlertTimings_Call{Call: _e.mock.On("UploadAlertTimings", name)}
 }
 
-func (_c *GrafanaService_UploadAlertTimings_Call) Run(run func()) *GrafanaService_UploadAlertTimings_Call {
+func (_c *GrafanaService_UploadAlertTimings_Call) Run(run func(name string)) *GrafanaService_UploadAlertTimings_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
@@ -4090,7 +4131,7 @@ func (_c *GrafanaService_UploadAlertTimings_Call) Return(strings []string, err e
 	return _c
 }
 
-func (_c *GrafanaService_UploadAlertTimings_Call) RunAndReturn(run func() ([]string, error)) *GrafanaService_UploadAlertTimings_Call {
+func (_c *GrafanaService_UploadAlertTimings_Call) RunAndReturn(run func(name string) ([]string, error)) *GrafanaService_UploadAlertTimings_Call {
 	_c.Call.Return(run)
 	return _c
 }

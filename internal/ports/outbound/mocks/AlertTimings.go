@@ -5,7 +5,7 @@
 package mocks
 
 import (
-	"github.com/grafana/grafana-openapi-client-go/models"
+	"github.com/esnet/gdg/internal/domain"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -37,20 +37,31 @@ func (_m *AlertTimings) EXPECT() *AlertTimings_Expecter {
 }
 
 // ClearAlertTimings provides a mock function for the type AlertTimings
-func (_mock *AlertTimings) ClearAlertTimings() error {
-	ret := _mock.Called()
+func (_mock *AlertTimings) ClearAlertTimings(name string) ([]string, error) {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
 		panic("no return value specified for ClearAlertTimings")
 	}
 
-	var r0 error
-	if returnFunc, ok := ret.Get(0).(func() error); ok {
-		r0 = returnFunc()
-	} else {
-		r0 = ret.Error(0)
+	var r0 []string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
 	}
-	return r0
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]string)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
 }
 
 // AlertTimings_ClearAlertTimings_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ClearAlertTimings'
@@ -59,47 +70,56 @@ type AlertTimings_ClearAlertTimings_Call struct {
 }
 
 // ClearAlertTimings is a helper method to define mock.On call
-func (_e *AlertTimings_Expecter) ClearAlertTimings() *AlertTimings_ClearAlertTimings_Call {
-	return &AlertTimings_ClearAlertTimings_Call{Call: _e.mock.On("ClearAlertTimings")}
+//   - name string
+func (_e *AlertTimings_Expecter) ClearAlertTimings(name any) *AlertTimings_ClearAlertTimings_Call {
+	return &AlertTimings_ClearAlertTimings_Call{Call: _e.mock.On("ClearAlertTimings", name)}
 }
 
-func (_c *AlertTimings_ClearAlertTimings_Call) Run(run func()) *AlertTimings_ClearAlertTimings_Call {
+func (_c *AlertTimings_ClearAlertTimings_Call) Run(run func(name string)) *AlertTimings_ClearAlertTimings_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
 
-func (_c *AlertTimings_ClearAlertTimings_Call) Return(err error) *AlertTimings_ClearAlertTimings_Call {
-	_c.Call.Return(err)
+func (_c *AlertTimings_ClearAlertTimings_Call) Return(strings []string, err error) *AlertTimings_ClearAlertTimings_Call {
+	_c.Call.Return(strings, err)
 	return _c
 }
 
-func (_c *AlertTimings_ClearAlertTimings_Call) RunAndReturn(run func() error) *AlertTimings_ClearAlertTimings_Call {
+func (_c *AlertTimings_ClearAlertTimings_Call) RunAndReturn(run func(name string) ([]string, error)) *AlertTimings_ClearAlertTimings_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // DownloadAlertTimings provides a mock function for the type AlertTimings
-func (_mock *AlertTimings) DownloadAlertTimings() (string, error) {
-	ret := _mock.Called()
+func (_mock *AlertTimings) DownloadAlertTimings(name string) ([]string, error) {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
 		panic("no return value specified for DownloadAlertTimings")
 	}
 
-	var r0 string
+	var r0 []string
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() (string, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
 	}
-	if returnFunc, ok := ret.Get(0).(func() string); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
 	} else {
-		r0 = ret.Get(0).(string)
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]string)
+		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -112,49 +132,56 @@ type AlertTimings_DownloadAlertTimings_Call struct {
 }
 
 // DownloadAlertTimings is a helper method to define mock.On call
-func (_e *AlertTimings_Expecter) DownloadAlertTimings() *AlertTimings_DownloadAlertTimings_Call {
-	return &AlertTimings_DownloadAlertTimings_Call{Call: _e.mock.On("DownloadAlertTimings")}
+//   - name string
+func (_e *AlertTimings_Expecter) DownloadAlertTimings(name any) *AlertTimings_DownloadAlertTimings_Call {
+	return &AlertTimings_DownloadAlertTimings_Call{Call: _e.mock.On("DownloadAlertTimings", name)}
 }
 
-func (_c *AlertTimings_DownloadAlertTimings_Call) Run(run func()) *AlertTimings_DownloadAlertTimings_Call {
+func (_c *AlertTimings_DownloadAlertTimings_Call) Run(run func(name string)) *AlertTimings_DownloadAlertTimings_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
 
-func (_c *AlertTimings_DownloadAlertTimings_Call) Return(s string, err error) *AlertTimings_DownloadAlertTimings_Call {
-	_c.Call.Return(s, err)
+func (_c *AlertTimings_DownloadAlertTimings_Call) Return(strings []string, err error) *AlertTimings_DownloadAlertTimings_Call {
+	_c.Call.Return(strings, err)
 	return _c
 }
 
-func (_c *AlertTimings_DownloadAlertTimings_Call) RunAndReturn(run func() (string, error)) *AlertTimings_DownloadAlertTimings_Call {
+func (_c *AlertTimings_DownloadAlertTimings_Call) RunAndReturn(run func(name string) ([]string, error)) *AlertTimings_DownloadAlertTimings_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // ListAlertTimings provides a mock function for the type AlertTimings
-func (_mock *AlertTimings) ListAlertTimings() ([]*models.MuteTimeInterval, error) {
-	ret := _mock.Called()
+func (_mock *AlertTimings) ListAlertTimings(name string) ([]*domain.TimeIntervalGdg, error) {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
 		panic("no return value specified for ListAlertTimings")
 	}
 
-	var r0 []*models.MuteTimeInterval
+	var r0 []*domain.TimeIntervalGdg
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() ([]*models.MuteTimeInterval, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) ([]*domain.TimeIntervalGdg, error)); ok {
+		return returnFunc(name)
 	}
-	if returnFunc, ok := ret.Get(0).(func() []*models.MuteTimeInterval); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) []*domain.TimeIntervalGdg); ok {
+		r0 = returnFunc(name)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]*models.MuteTimeInterval)
+			r0 = ret.Get(0).([]*domain.TimeIntervalGdg)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -167,30 +194,37 @@ type AlertTimings_ListAlertTimings_Call struct {
 }
 
 // ListAlertTimings is a helper method to define mock.On call
-func (_e *AlertTimings_Expecter) ListAlertTimings() *AlertTimings_ListAlertTimings_Call {
-	return &AlertTimings_ListAlertTimings_Call{Call: _e.mock.On("ListAlertTimings")}
+//   - name string
+func (_e *AlertTimings_Expecter) ListAlertTimings(name any) *AlertTimings_ListAlertTimings_Call {
+	return &AlertTimings_ListAlertTimings_Call{Call: _e.mock.On("ListAlertTimings", name)}
 }
 
-func (_c *AlertTimings_ListAlertTimings_Call) Run(run func()) *AlertTimings_ListAlertTimings_Call {
+func (_c *AlertTimings_ListAlertTimings_Call) Run(run func(name string)) *AlertTimings_ListAlertTimings_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
 
-func (_c *AlertTimings_ListAlertTimings_Call) Return(muteTimeIntervals []*models.MuteTimeInterval, err error) *AlertTimings_ListAlertTimings_Call {
-	_c.Call.Return(muteTimeIntervals, err)
+func (_c *AlertTimings_ListAlertTimings_Call) Return(timeIntervalGdgs []*domain.TimeIntervalGdg, err error) *AlertTimings_ListAlertTimings_Call {
+	_c.Call.Return(timeIntervalGdgs, err)
 	return _c
 }
 
-func (_c *AlertTimings_ListAlertTimings_Call) RunAndReturn(run func() ([]*models.MuteTimeInterval, error)) *AlertTimings_ListAlertTimings_Call {
+func (_c *AlertTimings_ListAlertTimings_Call) RunAndReturn(run func(name string) ([]*domain.TimeIntervalGdg, error)) *AlertTimings_ListAlertTimings_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // UploadAlertTimings provides a mock function for the type AlertTimings
-func (_mock *AlertTimings) UploadAlertTimings() ([]string, error) {
-	ret := _mock.Called()
+func (_mock *AlertTimings) UploadAlertTimings(name string) ([]string, error) {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
 		panic("no return value specified for UploadAlertTimings")
@@ -198,18 +232,18 @@ func (_mock *AlertTimings) UploadAlertTimings() ([]string, error) {
 
 	var r0 []string
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() ([]string, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
 	}
-	if returnFunc, ok := ret.Get(0).(func() []string); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]string)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -222,13 +256,20 @@ type AlertTimings_UploadAlertTimings_Call struct {
 }
 
 // UploadAlertTimings is a helper method to define mock.On call
-func (_e *AlertTimings_Expecter) UploadAlertTimings() *AlertTimings_UploadAlertTimings_Call {
-	return &AlertTimings_UploadAlertTimings_Call{Call: _e.mock.On("UploadAlertTimings")}
+//   - name string
+func (_e *AlertTimings_Expecter) UploadAlertTimings(name any) *AlertTimings_UploadAlertTimings_Call {
+	return &AlertTimings_UploadAlertTimings_Call{Call: _e.mock.On("UploadAlertTimings", name)}
 }
 
-func (_c *AlertTimings_UploadAlertTimings_Call) Run(run func()) *AlertTimings_UploadAlertTimings_Call {
+func (_c *AlertTimings_UploadAlertTimings_Call) Run(run func(name string)) *AlertTimings_UploadAlertTimings_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
@@ -238,7 +279,7 @@ func (_c *AlertTimings_UploadAlertTimings_Call) Return(strings []string, err err
 	return _c
 }
 
-func (_c *AlertTimings_UploadAlertTimings_Call) RunAndReturn(run func() ([]string, error)) *AlertTimings_UploadAlertTimings_Call {
+func (_c *AlertTimings_UploadAlertTimings_Call) RunAndReturn(run func(name string) ([]string, error)) *AlertTimings_UploadAlertTimings_Call {
 	_c.Call.Return(run)
 	return _c
 }
