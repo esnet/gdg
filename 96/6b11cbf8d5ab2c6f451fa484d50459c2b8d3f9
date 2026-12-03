@@ -1,0 +1,21 @@
+internal/ports/outbound/api_alerting.go
+  h_5c3111fc5355aa 18,53-54
+cli/backup/alerting_routingtree.go
+  h_5c3111fc5355aa 5,10,176-181
+cli/backup/alerting_routingtree_test.go
+  h_5c3111fc5355aa 7,342-348,356,365-366,370,377,382,393-400
+internal/adapter/grafana/alerting/routing_trees.go
+  h_5c3111fc5355aa 19-20,25-26,81,86-87,90
+  h_5c3111fc5355aa 21-23,29-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "966b11cbf8d5ab2c6f451fa484d50459c2b8d3f9",
+  "prompts": {},
+  "humans": {
+    "h_5c3111fc5355aa": {
+      "author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
