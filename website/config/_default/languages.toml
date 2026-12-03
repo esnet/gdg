@@ -12,9 +12,40 @@
       identifier = "current"
       title = "Devel"
       baseURL = "/gdg/"
+
+    [[current.params.versions]]
+      identifier = "0.10.0"
+      title = "v0.10.0"
+      baseURL = "/gdg/0.10.0/"
       isLatest = true
 
     [[current.params.versions]]
+      identifier = "0.9.6"
+      title = "v0.9.6"
+      baseURL = "/gdg/0.9.6/"
+
+["0.10.0"]
+  locale = "en-US"
+  label = "v0.10.0"
+  contentDir = "content/0.10.0"
+  weight = 20
+
+  ["0.10.0".params]
+    version = "0.10.0"
+    editURL = "https://github.com/esnet/gdg/edit/main/website/content/0.10.0/${FilePath}"
+
+    [["0.10.0".params.versions]]
+      identifier = "current"
+      title = "Devel"
+      baseURL = "/gdg/"
+
+    [["0.10.0".params.versions]]
+      identifier = "0.10.0"
+      title = "v0.10.0"
+      baseURL = "/gdg/0.10.0/"
+      isLatest = true
+
+    [["0.10.0".params.versions]]
       identifier = "0.9.6"
       title = "v0.9.6"
       baseURL = "/gdg/0.9.6/"
@@ -23,7 +54,7 @@
   locale = "en-US"
   label = "v0.9.6"
   contentDir = "content/0.9.6"
-  weight = 20
+  weight = 30
 
   ["0.9.6".params]
     version = "0.9.6"
@@ -33,6 +64,11 @@
       identifier = "current"
       title = "Devel"
       baseURL = "/gdg/"
+
+    [["0.9.6".params.versions]]
+      identifier = "0.10.0"
+      title = "v0.10.0"
+      baseURL = "/gdg/0.10.0/"
       isLatest = true
 
     [["0.9.6".params.versions]]

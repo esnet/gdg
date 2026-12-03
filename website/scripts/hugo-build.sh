@@ -12,7 +12,7 @@
 set -uo pipefail
 
 HUGO_ARGS=("$@")
-SEGMENTS=(current v096)
+SEGMENTS=(current v0100 v096)
 
 rm -rf public resources .hugo_build.lock
 
