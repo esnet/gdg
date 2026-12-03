@@ -1,0 +1,29 @@
+website/scripts/hugo-dev-watch.sh
+  s_cf2e603077fd71::t_e71b84521c61f2 4-7,9-16,24-29,32
+website/scripts/hugo-build.sh
+  s_cf2e603077fd71::t_ffcf7242dfd8ed 15
+website/config/_default/languages.toml
+  s_cf2e603077fd71::t_a294afb7944f27 72
+  s_cf2e603077fd71::t_d61badfa3a563a 20
+  s_cf2e603077fd71::t_c02c134bcc8a01 46
+website/.npmrc
+  s_cf2e603077fd71::t_2cbcab683bdf3a 5-8
+website/config/_default/hugo.toml
+  s_cf2e603077fd71::t_b894dbc2c0bc07 99-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ce1f3076df7374930490884f681c94ec6a05a3e1",
+  "prompts": {},
+  "sessions": {
+    "s_cf2e603077fd71": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc293aabbffed38AcqvgjSl31E",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
