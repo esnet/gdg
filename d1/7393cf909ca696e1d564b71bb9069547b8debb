@@ -1,0 +1,60 @@
+internal/ports/outbound/mocks/GrafanaService.go
+  s_560183daed6975::t_2e760b4f8cdafb 4057-4058,4066-4067,4069-4070,4076-4077,4090-4091,4094,4096,4106
+  s_560183daed6975::t_b249f42b04c902 229-230,236-242,244-246,248-253,262-263,266,268,273-274,278
+  s_560183daed6975::t_060c3ef2314efc 1406-1407,1413,1415-1416,1418-1419,1421-1423,1425-1426,1439-1440,1443,1445,1450-1451,1455
+  s_560183daed6975::t_d95d22af0dc8ed 2677-2678,2684,2686-2687,2689-2690,2693,2696-2697,2710-2711,2714,2716,2721-2722,2726
+test/data/org_main-org/alerting-time-intervals/after-hours.json
+  s_560183daed6975::t_e2d8e580aaf449 1-67
+test/alerting_timings_test.go
+  s_560183daed6975::t_c040df75daae17 10,38,43,45-47,49-51,53,56-57,59,61-62,64-66,68-71,73-74,76-78
+cli/backup/alerting_timings.go
+  s_560183daed6975::t_dd1be5d1f70696 10,44,47,52,76-78,80,93,96,101,103,105-107,122,125,131,153,156,158,163-169
+  s_560183daed6975::t_ad3f46011c6a02 54-55
+  s_560183daed6975::t_bbb10a372594ce 160-161
+  s_560183daed6975::t_1f2f3ddedd8925 133-134
+cli/backup/alerting_timings_test.go
+  s_560183daed6975::t_71b4e6399323b4 45
+  s_560183daed6975::t_a80fbe67547dca 136
+  s_560183daed6975::t_6c91b1b255a57e 205
+  s_560183daed6975::t_8d277e9a9324d6 1-44,46-135,137-204,206-284,286-369
+  s_560183daed6975::t_f7cb07b87f4705 285
+internal/adapter/grafana/alerting/timings.go
+  s_560183daed6975::t_b5d204cb0a08a0 4,8,11-14,17-24,26-27,29,32-41,43-52,55-74,77-80,85,87,89-101,103,105,108-113,118-121,123-163,166-172,175-193,195-198
+internal/adapter/grafana/alerting/timings_client.go
+  s_560183daed6975::t_c9ca28741a24c2 1-33
+internal/adapter/grafana/alerting/timings_client_test.go
+  s_560183daed6975::t_5f6e4be5a39885 1-64
+internal/adapter/grafana/alerting/timings_test.go
+  s_560183daed6975::t_66efdfc1dd101c 1-447
+internal/domain/resource_type.go
+  s_560183daed6975::t_2cbdb3aae0d36b 29,44
+internal/domain/time_interval.go
+  s_560183daed6975::t_4e4ea11fea9f9d 1-63
+internal/domain/time_interval_test.go
+  s_560183daed6975::t_1b00ac36b877d3 1-67
+internal/ports/outbound/api_alerting.go
+  s_560183daed6975::t_417d0ecc61adc4 44-54,56-59
+internal/ports/outbound/mocks/AlertTimings.go
+  s_560183daed6975::t_e82c77b65b518b 8,40-41,47-53,55-57,59-64,73-74,77,79,84-85,89,95-96,102,104-105,107-108,110-112,114-115,128-129,132,134,139-140,144,150-151,157,159-160,162-163,166,169-170,183-184,187,189,194-195,199,205-206,214-215,217-218,224-225,238-239,242,244,254
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d17393cf909ca696e1d564b71bb9069547b8debb",
+  "prompts": {},
+  "humans": {
+    "h_5c3111fc5355aa": {
+      "author": "Samir Faci <samir@es.net>"
+    }
+  },
+  "sessions": {
+    "s_560183daed6975": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc333d091ffe0hOqwYGLDn9o67",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
