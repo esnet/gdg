@@ -38,50 +38,6 @@ func (_m *AlertingService) EXPECT() *AlertingService_Expecter {
 	return &AlertingService_Expecter{mock: &_m.Mock}
 }
 
-// ClearAlertNotifications provides a mock function for the type AlertingService
-func (_mock *AlertingService) ClearAlertNotifications() error {
-	ret := _mock.Called()
-
-	if len(ret) == 0 {
-		panic("no return value specified for ClearAlertNotifications")
-	}
-
-	var r0 error
-	if returnFunc, ok := ret.Get(0).(func() error); ok {
-		r0 = returnFunc()
-	} else {
-		r0 = ret.Error(0)
-	}
-	return r0
-}
-
-// AlertingService_ClearAlertNotifications_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ClearAlertNotifications'
-type AlertingService_ClearAlertNotifications_Call struct {
-	*mock.Call
-}
-
-// ClearAlertNotifications is a helper method to define mock.On call
-func (_e *AlertingService_Expecter) ClearAlertNotifications() *AlertingService_ClearAlertNotifications_Call {
-	return &AlertingService_ClearAlertNotifications_Call{Call: _e.mock.On("ClearAlertNotifications")}
-}
-
-func (_c *AlertingService_ClearAlertNotifications_Call) Run(run func()) *AlertingService_ClearAlertNotifications_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		run()
-	})
-	return _c
-}
-
-func (_c *AlertingService_ClearAlertNotifications_Call) Return(err error) *AlertingService_ClearAlertNotifications_Call {
-	_c.Call.Return(err)
-	return _c
-}
-
-func (_c *AlertingService_ClearAlertNotifications_Call) RunAndReturn(run func() error) *AlertingService_ClearAlertNotifications_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // ClearAlertRules provides a mock function for the type AlertingService
 func (_mock *AlertingService) ClearAlertRules(filter outbound.Filter) ([]string, error) {
 	ret := _mock.Called(filter)
@@ -305,55 +261,64 @@ func (_c *AlertingService_ClearContactPoints_Call) RunAndReturn(run func() ([]st
 	return _c
 }
 
-// DownloadAlertNotifications provides a mock function for the type AlertingService
-func (_mock *AlertingService) DownloadAlertNotifications() (string, error) {
-	ret := _mock.Called()
+// ClearRoutingTrees provides a mock function for the type AlertingService
+func (_mock *AlertingService) ClearRoutingTrees(name string) ([]string, error) {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
-		panic("no return value specified for DownloadAlertNotifications")
+		panic("no return value specified for ClearRoutingTrees")
 	}
 
-	var r0 string
+	var r0 []string
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() (string, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
 	}
-	if returnFunc, ok := ret.Get(0).(func() string); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
 	} else {
-		r0 = ret.Get(0).(string)
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]string)
+		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
 	} else {
 		r1 = ret.Error(1)
 	}
 	return r0, r1
 }
 
-// AlertingService_DownloadAlertNotifications_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DownloadAlertNotifications'
-type AlertingService_DownloadAlertNotifications_Call struct {
+// AlertingService_ClearRoutingTrees_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ClearRoutingTrees'
+type AlertingService_ClearRoutingTrees_Call struct {
 	*mock.Call
 }
 
-// DownloadAlertNotifications is a helper method to define mock.On call
-func (_e *AlertingService_Expecter) DownloadAlertNotifications() *AlertingService_DownloadAlertNotifications_Call {
-	return &AlertingService_DownloadAlertNotifications_Call{Call: _e.mock.On("DownloadAlertNotifications")}
+// ClearRoutingTrees is a helper method to define mock.On call
+//   - name string
+func (_e *AlertingService_Expecter) ClearRoutingTrees(name any) *AlertingService_ClearRoutingTrees_Call {
+	return &AlertingService_ClearRoutingTrees_Call{Call: _e.mock.On("ClearRoutingTrees", name)}
 }
 
-func (_c *AlertingService_DownloadAlertNotifications_Call) Run(run func()) *AlertingService_DownloadAlertNotifications_Call {
+func (_c *AlertingService_ClearRoutingTrees_Call) Run(run func(name string)) *AlertingService_ClearRoutingTrees_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
 
-func (_c *AlertingService_DownloadAlertNotifications_Call) Return(s string, err error) *AlertingService_DownloadAlertNotifications_Call {
-	_c.Call.Return(s, err)
+func (_c *AlertingService_ClearRoutingTrees_Call) Return(strings []string, err error) *AlertingService_ClearRoutingTrees_Call {
+	_c.Call.Return(strings, err)
 	return _c
 }
 
-func (_c *AlertingService_DownloadAlertNotifications_Call) RunAndReturn(run func() (string, error)) *AlertingService_DownloadAlertNotifications_Call {
+func (_c *AlertingService_ClearRoutingTrees_Call) RunAndReturn(run func(name string) ([]string, error)) *AlertingService_ClearRoutingTrees_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -586,57 +551,64 @@ func (_c *AlertingService_DownloadContactPoints_Call) RunAndReturn(run func() (s
 	return _c
 }
 
-// ListAlertNotifications provides a mock function for the type AlertingService
-func (_mock *AlertingService) ListAlertNotifications() (*models.Route, error) {
-	ret := _mock.Called()
+// DownloadRoutingTrees provides a mock function for the type AlertingService
+func (_mock *AlertingService) DownloadRoutingTrees(name string) ([]string, error) {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
-		panic("no return value specified for ListAlertNotifications")
+		panic("no return value specified for DownloadRoutingTrees")
 	}
 
-	var r0 *models.Route
+	var r0 []string
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() (*models.Route, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
 	}
-	if returnFunc, ok := ret.Get(0).(func() *models.Route); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*models.Route)
+			r0 = ret.Get(0).([]string)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
 	} else {
 		r1 = ret.Error(1)
 	}
 	return r0, r1
 }
 
-// AlertingService_ListAlertNotifications_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListAlertNotifications'
-type AlertingService_ListAlertNotifications_Call struct {
+// AlertingService_DownloadRoutingTrees_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DownloadRoutingTrees'
+type AlertingService_DownloadRoutingTrees_Call struct {
 	*mock.Call
 }
 
-// ListAlertNotifications is a helper method to define mock.On call
-func (_e *AlertingService_Expecter) ListAlertNotifications() *AlertingService_ListAlertNotifications_Call {
-	return &AlertingService_ListAlertNotifications_Call{Call: _e.mock.On("ListAlertNotifications")}
+// DownloadRoutingTrees is a helper method to define mock.On call
+//   - name string
+func (_e *AlertingService_Expecter) DownloadRoutingTrees(name any) *AlertingService_DownloadRoutingTrees_Call {
+	return &AlertingService_DownloadRoutingTrees_Call{Call: _e.mock.On("DownloadRoutingTrees", name)}
 }
 
-func (_c *AlertingService_ListAlertNotifications_Call) Run(run func()) *AlertingService_ListAlertNotifications_Call {
+func (_c *AlertingService_DownloadRoutingTrees_Call) Run(run func(name string)) *AlertingService_DownloadRoutingTrees_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
 
-func (_c *AlertingService_ListAlertNotifications_Call) Return(route *models.Route, err error) *AlertingService_ListAlertNotifications_Call {
-	_c.Call.Return(route, err)
+func (_c *AlertingService_DownloadRoutingTrees_Call) Return(strings []string, err error) *AlertingService_DownloadRoutingTrees_Call {
+	_c.Call.Return(strings, err)
 	return _c
 }
 
-func (_c *AlertingService_ListAlertNotifications_Call) RunAndReturn(run func() (*models.Route, error)) *AlertingService_ListAlertNotifications_Call {
+func (_c *AlertingService_DownloadRoutingTrees_Call) RunAndReturn(run func(name string) ([]string, error)) *AlertingService_DownloadRoutingTrees_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -875,57 +847,64 @@ func (_c *AlertingService_ListContactPoints_Call) RunAndReturn(run func() ([]*mo
 	return _c
 }
 
-// UploadAlertNotifications provides a mock function for the type AlertingService
-func (_mock *AlertingService) UploadAlertNotifications() (*models.Route, error) {
-	ret := _mock.Called()
+// ListRoutingTrees provides a mock function for the type AlertingService
+func (_mock *AlertingService) ListRoutingTrees(name string) ([]*domain.RoutingTreeGdg, error) {
+	ret := _mock.Called(name)
 
 	if len(ret) == 0 {
-		panic("no return value specified for UploadAlertNotifications")
+		panic("no return value specified for ListRoutingTrees")
 	}
 
-	var r0 *models.Route
+	var r0 []*domain.RoutingTreeGdg
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() (*models.Route, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) ([]*domain.RoutingTreeGdg, error)); ok {
+		return returnFunc(name)
 	}
-	if returnFunc, ok := ret.Get(0).(func() *models.Route); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(string) []*domain.RoutingTreeGdg); ok {
+		r0 = returnFunc(name)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*models.Route)
+			r0 = ret.Get(0).([]*domain.RoutingTreeGdg)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
 	} else {
 		r1 = ret.Error(1)
 	}
 	return r0, r1
 }
 
-// AlertingService_UploadAlertNotifications_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UploadAlertNotifications'
-type AlertingService_UploadAlertNotifications_Call struct {
+// AlertingService_ListRoutingTrees_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListRoutingTrees'
+type AlertingService_ListRoutingTrees_Call struct {
 	*mock.Call
 }
 
-// UploadAlertNotifications is a helper method to define mock.On call
-func (_e *AlertingService_Expecter) UploadAlertNotifications() *AlertingService_UploadAlertNotifications_Call {
-	return &AlertingService_UploadAlertNotifications_Call{Call: _e.mock.On("UploadAlertNotifications")}
+// ListRoutingTrees is a helper method to define mock.On call
+//   - name string
+func (_e *AlertingService_Expecter) ListRoutingTrees(name any) *AlertingService_ListRoutingTrees_Call {
+	return &AlertingService_ListRoutingTrees_Call{Call: _e.mock.On("ListRoutingTrees", name)}
 }
 
-func (_c *AlertingService_UploadAlertNotifications_Call) Run(run func()) *AlertingService_UploadAlertNotifications_Call {
+func (_c *AlertingService_ListRoutingTrees_Call) Run(run func(name string)) *AlertingService_ListRoutingTrees_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
 
-func (_c *AlertingService_UploadAlertNotifications_Call) Return(route *models.Route, err error) *AlertingService_UploadAlertNotifications_Call {
-	_c.Call.Return(route, err)
+func (_c *AlertingService_ListRoutingTrees_Call) Return(routingTreeGdgs []*domain.RoutingTreeGdg, err error) *AlertingService_ListRoutingTrees_Call {
+	_c.Call.Return(routingTreeGdgs, err)
 	return _c
 }
 
-func (_c *AlertingService_UploadAlertNotifications_Call) RunAndReturn(run func() (*models.Route, error)) *AlertingService_UploadAlertNotifications_Call {
+func (_c *AlertingService_ListRoutingTrees_Call) RunAndReturn(run func(name string) ([]*domain.RoutingTreeGdg, error)) *AlertingService_ListRoutingTrees_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1160,6 +1139,68 @@ func (_c *AlertingService_UploadContactPoints_Call) Return(strings []string, err
 }
 
 func (_c *AlertingService_UploadContactPoints_Call) RunAndReturn(run func() ([]string, error)) *AlertingService_UploadContactPoints_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UploadRoutingTrees provides a mock function for the type AlertingService
+func (_mock *AlertingService) UploadRoutingTrees(name string) ([]string, error) {
+	ret := _mock.Called(name)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UploadRoutingTrees")
+	}
+
+	var r0 []string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]string, error)); ok {
+		return returnFunc(name)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []string); ok {
+		r0 = returnFunc(name)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]string)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(name)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// AlertingService_UploadRoutingTrees_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UploadRoutingTrees'
+type AlertingService_UploadRoutingTrees_Call struct {
+	*mock.Call
+}
+
+// UploadRoutingTrees is a helper method to define mock.On call
+//   - name string
+func (_e *AlertingService_Expecter) UploadRoutingTrees(name any) *AlertingService_UploadRoutingTrees_Call {
+	return &AlertingService_UploadRoutingTrees_Call{Call: _e.mock.On("UploadRoutingTrees", name)}
+}
+
+func (_c *AlertingService_UploadRoutingTrees_Call) Run(run func(name string)) *AlertingService_UploadRoutingTrees_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *AlertingService_UploadRoutingTrees_Call) Return(strings []string, err error) *AlertingService_UploadRoutingTrees_Call {
+	_c.Call.Return(strings, err)
+	return _c
+}
+
+func (_c *AlertingService_UploadRoutingTrees_Call) RunAndReturn(run func(name string) ([]string, error)) *AlertingService_UploadRoutingTrees_Call {
 	_c.Call.Return(run)
 	return _c
 }
