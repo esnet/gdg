@@ -1,7 +1,9 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -11,6 +13,13 @@ import (
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/apimachinery/pkg/watch"
+	"k8s.io/client-go/dynamic"
 )
 
 // authMode selects which authentication the test's GrafanaConfig simulates.
@@ -160,3 +169,201 @@ func TestK8sNamespace_BasicAuth_UsesConfiguredOrgName(t *testing.T) {
 
 	assert.Equal(t, "org-3", svc.K8sNamespace())
 }
+
+// ---------------------------------------------------------------------------
+// stubResourceClient — minimal dynamic.ResourceInterface for unit testing
+// upsertDashboardV2 without pulling in k8s.io/client-go/dynamic/fake (which
+// introduces a structured-merge-diff/v7 transitive dependency that conflicts
+// with the v6 pin in this module's go.mod).
+// ---------------------------------------------------------------------------
+
+type stubResourceClient struct {
+	store map[string]*unstructured.Unstructured
+
+	getCalls    int
+	createCalls int
+	updateCalls int
+}
+
+func newStubClient(existing ...*unstructured.Unstructured) *stubResourceClient {
+	s := &stubResourceClient{store: make(map[string]*unstructured.Unstructured)}
+	for _, obj := range existing {
+		s.store[obj.GetName()] = obj.DeepCopy()
+	}
+	return s
+}
+
+func (s *stubResourceClient) Get(_ context.Context, name string, _ metav1.GetOptions, _ ...string) (*unstructured.Unstructured, error) {
+	s.getCalls++
+	obj, ok := s.store[name]
+	if !ok {
+		return nil, apierrors.NewNotFound(schema.GroupResource{Group: "dashboard.grafana.app", Resource: "dashboards"}, name)
+	}
+	return obj.DeepCopy(), nil
+}
+
+func (s *stubResourceClient) Create(_ context.Context, obj *unstructured.Unstructured, _ metav1.CreateOptions, _ ...string) (*unstructured.Unstructured, error) {
+	s.createCalls++
+	name := obj.GetName()
+	if _, exists := s.store[name]; exists {
+		return nil, apierrors.NewAlreadyExists(schema.GroupResource{Group: "dashboard.grafana.app", Resource: "dashboards"}, name)
+	}
+	s.store[name] = obj.DeepCopy()
+	return obj.DeepCopy(), nil
+}
+
+func (s *stubResourceClient) Update(_ context.Context, obj *unstructured.Unstructured, _ metav1.UpdateOptions, _ ...string) (*unstructured.Unstructured, error) {
+	s.updateCalls++
+	name := obj.GetName()
+	if _, exists := s.store[name]; !exists {
+		return nil, apierrors.NewNotFound(schema.GroupResource{Group: "dashboard.grafana.app", Resource: "dashboards"}, name)
+	}
+	s.store[name] = obj.DeepCopy()
+	return obj.DeepCopy(), nil
+}
+
+func (s *stubResourceClient) UpdateStatus(_ context.Context, _ *unstructured.Unstructured, _ metav1.UpdateOptions) (*unstructured.Unstructured, error) {
+	panic("UpdateStatus not expected in upsertDashboardV2 tests")
+}
+func (s *stubResourceClient) Delete(_ context.Context, _ string, _ metav1.DeleteOptions, _ ...string) error {
+	panic("Delete not expected in upsertDashboardV2 tests")
+}
+func (s *stubResourceClient) DeleteCollection(_ context.Context, _ metav1.DeleteOptions, _ metav1.ListOptions) error {
+	panic("DeleteCollection not expected in upsertDashboardV2 tests")
+}
+func (s *stubResourceClient) List(_ context.Context, _ metav1.ListOptions) (*unstructured.UnstructuredList, error) {
+	panic("List not expected in upsertDashboardV2 tests")
+}
+func (s *stubResourceClient) Watch(_ context.Context, _ metav1.ListOptions) (watch.Interface, error) {
+	panic("Watch not expected in upsertDashboardV2 tests")
+}
+func (s *stubResourceClient) Patch(_ context.Context, _ string, _ types.PatchType, _ []byte, _ metav1.PatchOptions, _ ...string) (*unstructured.Unstructured, error) {
+	panic("Patch not expected in upsertDashboardV2 tests")
+}
+func (s *stubResourceClient) Apply(_ context.Context, _ string, _ *unstructured.Unstructured, _ metav1.ApplyOptions, _ ...string) (*unstructured.Unstructured, error) {
+	panic("Apply not expected in upsertDashboardV2 tests")
+}
+func (s *stubResourceClient) ApplyStatus(_ context.Context, _ string, _ *unstructured.Unstructured, _ metav1.ApplyOptions) (*unstructured.Unstructured, error) {
+	panic("ApplyStatus not expected in upsertDashboardV2 tests")
+}
+
+var _ dynamic.ResourceInterface = (*stubResourceClient)(nil)
+
+func makeTestDashboard(name, resourceVersion string) *unstructured.Unstructured {
+	obj := &unstructured.Unstructured{}
+	obj.SetName(name)
+	obj.SetNamespace("default")
+	if resourceVersion != "" {
+		obj.SetResourceVersion(resourceVersion)
+	}
+	return obj
+}
+
+// ---------------------------------------------------------------------------
+// upsertDashboardV2 unit tests
+// ---------------------------------------------------------------------------
+
+func TestUpsertDashboardV2_CreateWhenNotFound(t *testing.T) {
+	stub := newStubClient()
+	obj := makeTestDashboard("my-dashboard", "")
+
+	err := upsertDashboardV2(context.Background(), stub, "my-dashboard", obj)
+	require.NoError(t, err)
+
+	assert.Equal(t, 1, stub.getCalls, "should call Get once to check existence")
+	assert.Equal(t, 1, stub.createCalls, "should call Create when dashboard does not exist")
+	assert.Equal(t, 0, stub.updateCalls, "should not call Update for a new dashboard")
+
+	stored := stub.store["my-dashboard"]
+	require.NotNil(t, stored)
+	assert.Equal(t, "my-dashboard", stored.GetName())
+}
+
+func TestUpsertDashboardV2_UpdateWhenExists(t *testing.T) {
+	existing := makeTestDashboard("my-dashboard", "rv-1")
+	stub := newStubClient(existing)
+
+	incoming := makeTestDashboard("my-dashboard", "")
+	incoming.SetLabels(map[string]string{"updated": "true"})
+
+	err := upsertDashboardV2(context.Background(), stub, "my-dashboard", incoming)
+	require.NoError(t, err)
+
+	assert.Equal(t, 1, stub.getCalls, "should call Get once to check existence")
+	assert.Equal(t, 0, stub.createCalls, "should not call Create when dashboard already exists")
+	assert.Equal(t, 1, stub.updateCalls, "should call Update when dashboard already exists")
+
+	stored := stub.store["my-dashboard"]
+	require.NotNil(t, stored)
+	assert.Equal(t, "true", stored.GetLabels()["updated"])
+}
+
+func TestUpsertDashboardV2_CarriesResourceVersionOnUpdate(t *testing.T) {
+	// upsertDashboardV2 must copy the existing resourceVersion onto the incoming
+	// object before calling Update, satisfying optimistic concurrency.
+	existing := makeTestDashboard("rv-dashboard", "rv-42")
+	stub := newStubClient(existing)
+
+	incoming := makeTestDashboard("rv-dashboard", "") // no resourceVersion, as sanitizeForApply produces
+
+	err := upsertDashboardV2(context.Background(), stub, "rv-dashboard", incoming)
+	require.NoError(t, err)
+
+	assert.Equal(t, "rv-42", incoming.GetResourceVersion())
+}
+
+func TestUpsertDashboardV2_GetErrorPropagated(t *testing.T) {
+	// A Get failure that is not NotFound must be returned immediately without
+	// attempting Create or Update.
+	errClient := &errOnGetClient{inner: newStubClient(), errName: "broken-dashboard"}
+	obj := makeTestDashboard("broken-dashboard", "")
+
+	err := upsertDashboardV2(context.Background(), errClient, "broken-dashboard", obj)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "unable to check for existing dashboard")
+}
+
+// errOnGetClient wraps stubResourceClient and injects a server error for one name.
+type errOnGetClient struct {
+	inner   *stubResourceClient
+	errName string
+}
+
+func (e *errOnGetClient) Get(_ context.Context, name string, _ metav1.GetOptions, _ ...string) (*unstructured.Unstructured, error) {
+	if name == e.errName {
+		return nil, fmt.Errorf("internal server error")
+	}
+	return e.inner.Get(context.Background(), name, metav1.GetOptions{})
+}
+func (e *errOnGetClient) Create(ctx context.Context, obj *unstructured.Unstructured, opts metav1.CreateOptions, sub ...string) (*unstructured.Unstructured, error) {
+	return e.inner.Create(ctx, obj, opts, sub...)
+}
+func (e *errOnGetClient) Update(ctx context.Context, obj *unstructured.Unstructured, opts metav1.UpdateOptions, sub ...string) (*unstructured.Unstructured, error) {
+	return e.inner.Update(ctx, obj, opts, sub...)
+}
+func (e *errOnGetClient) UpdateStatus(_ context.Context, _ *unstructured.Unstructured, _ metav1.UpdateOptions) (*unstructured.Unstructured, error) {
+	panic("unexpected")
+}
+func (e *errOnGetClient) Delete(_ context.Context, _ string, _ metav1.DeleteOptions, _ ...string) error {
+	panic("unexpected")
+}
+func (e *errOnGetClient) DeleteCollection(_ context.Context, _ metav1.DeleteOptions, _ metav1.ListOptions) error {
+	panic("unexpected")
+}
+func (e *errOnGetClient) List(_ context.Context, _ metav1.ListOptions) (*unstructured.UnstructuredList, error) {
+	panic("unexpected")
+}
+func (e *errOnGetClient) Watch(_ context.Context, _ metav1.ListOptions) (watch.Interface, error) {
+	panic("unexpected")
+}
+func (e *errOnGetClient) Patch(_ context.Context, _ string, _ types.PatchType, _ []byte, _ metav1.PatchOptions, _ ...string) (*unstructured.Unstructured, error) {
+	panic("unexpected")
+}
+func (e *errOnGetClient) Apply(_ context.Context, _ string, _ *unstructured.Unstructured, _ metav1.ApplyOptions, _ ...string) (*unstructured.Unstructured, error) {
+	panic("unexpected")
+}
+func (e *errOnGetClient) ApplyStatus(_ context.Context, _ string, _ *unstructured.Unstructured, _ metav1.ApplyOptions) (*unstructured.Unstructured, error) {
+	panic("unexpected")
+}
+
+var _ dynamic.ResourceInterface = (*errOnGetClient)(nil)

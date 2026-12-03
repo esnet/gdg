@@ -490,6 +490,52 @@ func TestWildcardFilterV2(t *testing.T) {
 	assert.Equal(t, len(boards), 0)
 }
 
+func TestUploadDashboardsOverwriteExistingV2(t *testing.T) {
+	skipLegacyVersion(t)
+	cfg := config.NewConfig(common.DefaultTestConfig)
+	var r *test_tooling.InitContainerResult
+	err := Retry(context.Background(), DefaultRetryAttempts, func() error {
+		r = test_tooling.InitTest(t, cfg, nil)
+		return r.Err
+	})
+	assert.NotNil(t, r)
+	assert.NoError(t, err)
+	defer func() {
+		err := r.CleanUp()
+		if err != nil {
+			slog.Warn("Unable to clean up after test", "test", t.Name())
+		}
+	}()
+	apiClient := r.ApiClient
+	filtersEntity := api.NewDashboardFilter(cfg, "", "", "")
+
+	// First upload — creates all dashboards fresh.
+	slog.Info("First upload — creating dashboards")
+	uploadedFiles, err := apiClient.UploadDashboards(filtersEntity)
+	assert.NoError(t, err)
+	assert.Equal(t, DashboardCountV2, len(uploadedFiles))
+
+	// Second upload of the same fixture files — all dashboards already exist on
+	// the server.  This is the exact scenario from issue #666: before the fix,
+	// upsertDashboardV2 attempted Create on existing resources, Grafana returned
+	// a Conflict error (not AlreadyExists) on the grafana.app/deprecatedInternalID
+	// label, and every upload silently failed with count=0.
+	slog.Info("Second upload — overwriting existing dashboards")
+	uploadedFiles, err = apiClient.UploadDashboards(filtersEntity)
+	assert.NoError(t, err)
+	assert.Equal(t, DashboardCountV2, len(uploadedFiles),
+		"re-uploading existing dashboards must update them, not silently fail")
+
+	// The server must still have exactly DashboardCountV2 dashboards (no duplicates).
+	boards := apiClient.ListDashboards(filtersEntity)
+	assert.Equal(t, DashboardCountV2, len(boards),
+		"overwrite must replace dashboards, not create duplicates")
+
+	slog.Info("Deleting Dashboards")
+	deleteList := apiClient.DeleteAllDashboards(filtersEntity)
+	assert.Equal(t, DashboardCountV2, len(deleteList))
+}
+
 // TODO(step-6): restore full field assertions (UID, URI, URL, Slug, FolderTitle,
 // FolderID, Type) once DashboardServiceImpl maps v1 NestedHit into DashboardV2Gdg.
 

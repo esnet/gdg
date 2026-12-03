@@ -192,6 +192,10 @@ func TestSanitizeForApply(t *testing.T) {
 	dr.CreationTimestamp = metav1.Now()
 	dr.ManagedFields = []metav1.ManagedFieldsEntry{{Manager: "manager"}}
 	dr.Status = map[string]any{"phase": "ready"}
+	dr.Labels = map[string]string{
+		labelDeprecatedInternalID: "2135914432049152",
+		"some-other-label":        "keep-me",
+	}
 
 	sanitizeForApply(dr, "new-namespace")
 
@@ -202,6 +206,20 @@ func TestSanitizeForApply(t *testing.T) {
 	assert.True(t, dr.CreationTimestamp.IsZero())
 	assert.Nil(t, dr.ManagedFields)
 	assert.Nil(t, dr.Status)
+	// Server-assigned legacy ID label must be stripped.
+	assert.NotContains(t, dr.Labels, labelDeprecatedInternalID)
+	// Unrelated labels must be preserved.
+	assert.Equal(t, "keep-me", dr.Labels["some-other-label"])
+}
+
+func TestSanitizeForApply_NoLabels(t *testing.T) {
+	dr := &domain.DashboardResourceV2{}
+	dr.Labels = nil
+
+	// Must not panic when labels map is nil.
+	assert.NotPanics(t, func() {
+		sanitizeForApply(dr, "ns")
+	})
 }
 
 // ---------------------------------------------------------------------------

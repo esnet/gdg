@@ -38,27 +38,30 @@ func (d *DashboardServiceImpl) dashboardV2Client() (dynamic.ResourceInterface, s
 	return dyn.Resource(gvr).Namespace(ns), ns, apiVersion, nil
 }
 
-// upsertDashboardV2 creates the dashboard resource, falling back to an update if
-// it already exists. We deliberately avoid server-side Apply here: the dashboard
-// spec is a preserve-unknown-fields schema (it legitimately carries legacy keys
-// such as $$hashKey / legacyOptions), and Apply's typed-patch step fails to build
-// against it. Create/Update submit the JSON directly and preserve the full spec.
+// upsertDashboardV2 updates an existing dashboard or creates it if absent. It uses
+// a read-first (Get → Create/Update) strategy because Grafana's App Platform returns
+// a Conflict error — not AlreadyExists — when a Create carries a stale
+// grafana.app/deprecatedInternalID label, which the old try-create-then-fallback
+// approach could not catch.
 func upsertDashboardV2(ctx context.Context, client dynamic.ResourceInterface, name string, obj *unstructured.Unstructured) error {
-	if _, err := client.Create(ctx, obj, metav1.CreateOptions{}); err == nil {
-		return nil
-	} else if !apierrors.IsAlreadyExists(err) {
-		return err
+	existing, err := client.Get(ctx, name, metav1.GetOptions{})
+	if err != nil && !apierrors.IsNotFound(err) {
+		return fmt.Errorf("unable to check for existing dashboard %q: %w", name, err)
 	}
 
-	// Resource exists: carry over the current resourceVersion for optimistic
-	// concurrency, then replace it.
-	existing, err := client.Get(ctx, name, metav1.GetOptions{})
-	if err != nil {
-		return fmt.Errorf("unable to fetch existing dashboard %q: %w", name, err)
+	if apierrors.IsNotFound(err) {
+		// Dashboard does not exist yet — create it.
+		if _, createErr := client.Create(ctx, obj, metav1.CreateOptions{}); createErr != nil {
+			return createErr
+		}
+		return nil
 	}
+
+	// Dashboard already exists — carry over the current resourceVersion for
+	// optimistic concurrency, then replace it.
 	obj.SetResourceVersion(existing.GetResourceVersion())
-	if _, err := client.Update(ctx, obj, metav1.UpdateOptions{}); err != nil {
-		return err
+	if _, updateErr := client.Update(ctx, obj, metav1.UpdateOptions{}); updateErr != nil {
+		return updateErr
 	}
 	return nil
 }

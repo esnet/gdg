@@ -18,6 +18,12 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
+// labelDeprecatedInternalID is the Grafana App Platform label that carries the
+// legacy numeric dashboard ID. It is server-assigned and must not be sent on
+// Create: the server will assign its own value, and including a stale one causes
+// a Conflict error when that ID already maps to an existing dashboard.
+const labelDeprecatedInternalID = "grafana.app/deprecatedInternalID"
+
 // listDashboardsV2 lists dashboards via the App Platform (/apis) dashboard.grafana.app/v2
 // endpoint. It is an unexported adapter-layer helper called by DashboardServiceImpl.
 func (d *DashboardServiceImpl) listDashboardsV2(filterReq outbound.Filter) []*domain.DashboardV2Gdg {
@@ -168,7 +174,7 @@ func (d *DashboardServiceImpl) uploadDashboardsV2(filterReq outbound.Filter, fil
 		}
 
 		if upErr := upsertDashboardV2(ctx, client, name, obj); upErr != nil {
-			slog.Info("error uploading dashboard", "dashboard-filename", file, "err", upErr)
+			slog.Warn("error uploading dashboard", "dashboard-filename", file, "err", upErr)
 			continue
 		}
 		uploaded = append(uploaded, file)
@@ -270,4 +276,7 @@ func sanitizeForApply(dr *domain.DashboardResourceV2, namespace string) {
 	dr.CreationTimestamp = metav1.Time{}
 	dr.ManagedFields = nil
 	dr.Status = nil
+	// Remove the server-assigned legacy numeric ID label. Sending it on Create
+	// causes a Conflict error when the ID is already mapped to an existing dashboard.
+	delete(dr.Labels, labelDeprecatedInternalID)
 }
