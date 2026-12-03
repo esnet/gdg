@@ -3,9 +3,9 @@ package extended
 import (
 	"net/http"
 
-	"github.com/carlmjohnson/requests"
 	"github.com/esnet/gdg/internal/config/config_domain"
 	"github.com/esnet/gdg/internal/ports/outbound"
+	"github.com/gophertools/requests/v2"
 )
 
 // Api provides API request building for Grafana with custom HTTP client.
