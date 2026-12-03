@@ -1,0 +1,19 @@
+website/content/0.10.0/_index.md
+  s_cf2e603077fd71::t_3f8b1c66547beb 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4804f357e24d4798f59288dc158eb3216f0904e6",
+  "prompts": {},
+  "sessions": {
+    "s_cf2e603077fd71": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc293aabbffed38AcqvgjSl31E",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": null
+    }
+  }
+}
