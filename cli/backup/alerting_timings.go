@@ -2,14 +2,12 @@ package backup
 
 import (
 	"context"
-	"encoding/json"
-	"log"
 	"log/slog"
 	"os"
 
 	"github.com/bep/simplecobra"
 	"github.com/esnet/gdg/cli/domain"
-	"github.com/grafana/grafana-openapi-client-go/models"
+	gdgDomain "github.com/esnet/gdg/internal/domain"
 	"github.com/jedib0t/go-pretty/v6/table"
 	"github.com/spf13/cobra"
 )
@@ -43,16 +41,18 @@ func newListTimingsCmd() simplecobra.Commander {
 		Long:  description,
 		WithCFunc: func(cmd *cobra.Command, r *domain.RootCommand) {
 			cmd.Aliases = []string{"l"}
+			cmd.Flags().String("name", "", "filter by time interval name")
 		},
 		RunFunc: func(ctx context.Context, cd *simplecobra.Commandeer, rootCmd *domain.RootCommand, args []string) error {
-			rootCmd.TableObj.AppendHeader(table.Row{"name", "interval count", "settings"})
+			name, _ := cd.CobraCommand.Flags().GetString("name")
 			slog.Info("Listing all alert timings",
 				slog.String("Organization", GetOrganizationName(rootCmd.ConfigSvc())),
 				slog.String("context", rootCmd.ConfigSvc().GetContext()))
 
-			timingsList, err := rootCmd.GrafanaSvc().ListAlertTimings()
+			timingsList, err := rootCmd.GrafanaSvc().ListAlertTimings(name)
 			if err != nil {
-				log.Fatal("unable to list Orgs mute timings ", slog.Any("err", err))
+				slog.Error("unable to list Orgs mute timings", slog.Any("err", err))
+				return nil
 			}
 			if len(timingsList) == 0 {
 				slog.Info("No mute timings found")
@@ -65,8 +65,6 @@ func newListTimingsCmd() simplecobra.Commander {
 }
 
 // getTimingsTableWriter creates a table.Writer configured for outputting timing summaries.
-// It sets the output to os.Stdout, applies a light style, and appends a header row
-// with columns "name" and "interval count", enabling auto-merge for the header.
 func getTimingsTableWriter() table.Writer {
 	writer := table.NewWriter()
 	writer.SetOutputMirror(os.Stdout)
@@ -75,38 +73,13 @@ func getTimingsTableWriter() table.Writer {
 	return writer
 }
 
-// printAlertTimings prints a summary table of mute timing intervals and detailed settings for each alert timing.
-func printAlertTimings(timedIntervals []*models.MuteTimeInterval) {
-	for _, link := range timedIntervals {
-		writer := getTimingsTableWriter()
-		writer.AppendRow(table.Row{link.Name, len(link.TimeIntervals)})
-		writer.Render()
-		var success bool
-		twConfigs := table.NewWriter()
-		twConfigs.SetOutputMirror(os.Stdout)
-		twConfigs.SetStyle(table.StyleDouble)
-		twConfigs.AppendHeader(table.Row{"Days", "Location", "Months", "Times", "Weekdays", "Years"})
-		for _, timeInterval := range link.TimeIntervals {
-			if timeInterval == nil {
-				continue
-			}
-			success = true
-			f := func(i any) string {
-				raw, err := json.MarshalIndent(i, "", "  ")
-				if err != nil {
-					return "[]"
-				}
-				return string(raw)
-			}
-			twConfigs.AppendRow(table.Row{
-				f(timeInterval.DaysOfMonth), timeInterval.Location,
-				f(timeInterval.Months), f(timeInterval.Times), f(timeInterval.Weekdays), f(timeInterval.Years),
-			})
-		}
-		if success {
-			twConfigs.Render()
-		}
+// printAlertTimings prints a summary table of time interval resources.
+func printAlertTimings(intervals []*gdgDomain.TimeIntervalGdg) {
+	writer := getTimingsTableWriter()
+	for _, interval := range intervals {
+		writer.AppendRow(table.Row{interval.Name(), interval.IntervalCount()})
 	}
+	writer.Render()
 }
 
 func newDownloadTimingsCmd() simplecobra.Commander {
@@ -117,18 +90,21 @@ func newDownloadTimingsCmd() simplecobra.Commander {
 		Long:  description,
 		WithCFunc: func(cmd *cobra.Command, r *domain.RootCommand) {
 			cmd.Aliases = []string{"d"}
+			cmd.Flags().String("name", "", "filter by time interval name")
 		},
 		RunFunc: func(ctx context.Context, cd *simplecobra.Commandeer, rootCmd *domain.RootCommand, args []string) error {
-			rootCmd.TableObj.AppendHeader(table.Row{"name", "interval count", "settings"})
+			name, _ := cd.CobraCommand.Flags().GetString("name")
 			slog.Info("Download all alert timings",
 				slog.String("Organization", GetOrganizationName(rootCmd.ConfigSvc())),
 				slog.String("context", rootCmd.ConfigSvc().GetContext()))
 
-			file, err := rootCmd.GrafanaSvc().DownloadAlertTimings()
+			files, err := rootCmd.GrafanaSvc().DownloadAlertTimings(name)
 			if err != nil {
-				slog.Error("unable to download alert templates")
+				slog.Error("unable to download alert timings", "err", err)
 			} else {
-				slog.Info("alert templates successfully downloaded", slog.Any("file", file))
+				for _, f := range files {
+					slog.Info("alert timing successfully downloaded", slog.Any("file", f))
+				}
 			}
 			return nil
 		},
@@ -143,16 +119,19 @@ func newUploadTimingsCmd() simplecobra.Commander {
 		Long:  description,
 		WithCFunc: func(cmd *cobra.Command, r *domain.RootCommand) {
 			cmd.Aliases = []string{"u"}
+			cmd.Flags().String("name", "", "filter by time interval name")
 		},
 		RunFunc: func(ctx context.Context, cd *simplecobra.Commandeer, rootCmd *domain.RootCommand, args []string) error {
+			name, _ := cd.CobraCommand.Flags().GetString("name")
 			rootCmd.TableObj.AppendHeader(table.Row{"name"})
 			slog.Info("Uploading all alert timings for context",
 				slog.String("Organization", GetOrganizationName(rootCmd.ConfigSvc())),
 				slog.String("context", rootCmd.ConfigSvc().GetContext()))
 
-			files, err := rootCmd.GrafanaSvc().UploadAlertTimings()
+			files, err := rootCmd.GrafanaSvc().UploadAlertTimings(name)
 			if err != nil {
-				log.Fatal("unable to upload Orgs alerts timings", slog.Any("err", err))
+				slog.Error("unable to upload Orgs alerts timings", slog.Any("err", err))
+				return nil
 			}
 			for _, link := range files {
 				rootCmd.TableObj.AppendRow(table.Row{link})
@@ -171,14 +150,22 @@ func newClearTimingsCmd() simplecobra.Commander {
 		Long:  description,
 		WithCFunc: func(cmd *cobra.Command, r *domain.RootCommand) {
 			cmd.Aliases = []string{"c"}
+			cmd.Flags().String("name", "", "filter by time interval name")
 		},
 		RunFunc: func(ctx context.Context, cd *simplecobra.Commandeer, rootCmd *domain.RootCommand, args []string) error {
+			name, _ := cd.CobraCommand.Flags().GetString("name")
 			slog.Info("Delete all alert timings")
-			err := rootCmd.GrafanaSvc().ClearAlertTimings()
+			cleared, err := rootCmd.GrafanaSvc().ClearAlertTimings(name)
 			if err != nil {
-				log.Fatal("unable to deleting Orgs templates alerts", slog.Any("err", err))
+				slog.Error("unable to delete Orgs alerts timings", slog.Any("err", err))
+				return nil
+			}
+			if len(cleared) == 0 {
+				slog.Info("No mute timings found")
 			} else {
-				slog.Info("alert timings successfully cleared")
+				for _, c := range cleared {
+					slog.Info("alert timing successfully cleared", "name", c)
+				}
 			}
 			return nil
 		},

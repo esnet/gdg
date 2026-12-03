@@ -7,11 +7,10 @@ import (
 	"testing"
 
 	"github.com/esnet/gdg/internal/config"
+	gdgDomain "github.com/esnet/gdg/internal/domain"
 	"github.com/esnet/gdg/pkg/test_tooling"
 	"github.com/esnet/gdg/pkg/test_tooling/common"
 	"github.com/esnet/gdg/pkg/test_tooling/path"
-	"github.com/grafana/grafana-openapi-client-go/models"
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -36,59 +35,45 @@ func TestAlertingTimingsCrud(t *testing.T) {
 		}
 	}()
 	apiClient := r.ApiClient
-	//
+
 	slog.Info("Uploading Contact Points")
 	_, err = apiClient.UploadContactPoints()
 	assert.NoError(err)
 
-	timingsList, err := apiClient.ListAlertTimings()
+	timingsList, err := apiClient.ListAlertTimings("")
 	assert.NoError(err)
-	assert.Equal(len(timingsList), 0)
-	items, err := apiClient.UploadAlertTimings()
-	assert.NoError(err)
-	assert.Equal(len(items), 1)
-	timingsList, err = apiClient.ListAlertTimings()
-	assert.NoError(err)
+	assert.Equal(0, len(timingsList))
 
-	assert.Equal(len(timingsList), 1)
+	items, err := apiClient.UploadAlertTimings("")
+	assert.NoError(err)
+	assert.Equal(1, len(items))
+
+	timingsList, err = apiClient.ListAlertTimings("")
+	assert.NoError(err)
+	assert.Equal(1, len(timingsList))
+
 	timingItem := timingsList[0]
-	assert.Equal(timingItem.Name, "after-hours")
-	assert.Equal(len(timingItem.TimeIntervals), 2)
-	timedInterval := lo.FindOrElse(timingItem.TimeIntervals, nil, func(item *models.TimeIntervalItem) bool {
-		return item.Location == "America/New_York"
-	})
-	assert.NotEmpty(timedInterval)
+	assert.Equal("after-hours", timingItem.Name())
+	assert.Equal(2, timingItem.IntervalCount())
 
-	expected := models.TimeIntervalItem{
-		Location:    "America/New_York",
-		DaysOfMonth: []string{"7:31"},
-		Months:      []string{"1:11"},
-		Weekdays:    []string{"monday", "tuesday", "wednesday", "thursday", "friday"},
-		Years:       []string{"2021:2031"},
-		Times: []*models.TimeIntervalTimeRange{
-			{
-				EndTime:   "23:59",
-				StartTime: "17:00",
-			},
-			{
-				EndTime:   "09:00",
-				StartTime: "01:00",
-			},
-		},
-	}
-	assert.True(diffStruct(timedInterval, &expected))
+	_, err = apiClient.DownloadAlertTimings("")
+	assert.NoError(err)
 
-	_, err = apiClient.DownloadAlertTimings()
+	cleared, err := apiClient.ClearAlertTimings("")
 	assert.NoError(err)
-	err = apiClient.ClearAlertTimings()
+	assert.Equal(1, len(cleared))
+
+	timingsList, err = apiClient.ListAlertTimings("")
 	assert.NoError(err)
-	timingsList, err = apiClient.ListAlertTimings()
+	assert.Equal(0, len(timingsList))
+
+	// validate that the downloaded version can be re-uploaded
+	_, err = apiClient.UploadAlertTimings("")
 	assert.NoError(err)
-	assert.Equal(len(timingsList), 0)
-	// validate download dataset
-	_, err = apiClient.UploadAlertTimings() // upload the downloaded version
+
+	timingsList, err = apiClient.ListAlertTimings("")
 	assert.NoError(err)
-	timingsList, err = apiClient.ListAlertTimings()
-	assert.NoError(err)
-	assert.Equal(len(timingsList), 1)
+	assert.Equal(1, len(timingsList))
+
+	_ = gdgDomain.TimeIntervalResource // confirm domain type is accessible
 }

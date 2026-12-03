@@ -1,111 +1,213 @@
 package alerting
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"strings"
 
 	"github.com/esnet/gdg/internal/domain"
-	"github.com/grafana/grafana-openapi-client-go/client/provisioning"
-	"github.com/grafana/grafana-openapi-client-go/models"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/client-go/dynamic"
 )
 
-const (
-	timingsFile = "timings"
-)
-
-// DownloadAlertTimings retrieves alert timings, serializes to JSON, writes to file, and returns the file path or error.
-func (a *serviceImpl) DownloadAlertTimings() (string, error) {
-	var (
-		dsPacked []byte
-		err      error
-	)
-	timings, err := a.ListAlertTimings()
-	if err != nil {
-		return "", err
-	}
-
-	dsPath := a.Resources.BuildResourcePath(a.GrafanaConf, timingsFile, domain.AlertingResource, a.IsLocal(), false)
-	if dsPacked, err = json.MarshalIndent(timings, "", "	"); err != nil {
-		return "", fmt.Errorf("unable to serialize data to JSON. %w", err)
-	}
-	if err = a.Storage.WriteFile(dsPath, dsPacked); err != nil {
-		return "", fmt.Errorf("unable to write file. %w", err)
-	}
-
-	return dsPath, nil
-}
-
-// ListAlertTimings retrieves the current mute timing intervals for alerts.
-func (a *serviceImpl) ListAlertTimings() ([]*models.MuteTimeInterval, error) {
-	data, err := a.GetClient().Provisioning.GetMuteTimings()
+// ListAlertTimings lists TimeInterval resources in the configured namespace via
+// the App Platform (/apis) notifications.alerting.grafana.app API. If name is
+// non-empty, only the interval with that exact metadata.name is returned.
+func (a *serviceImpl) ListAlertTimings(name string) ([]*domain.TimeIntervalGdg, error) {
+	client, _, apiVersion, err := a.timeIntervalClient()
 	if err != nil {
 		return nil, err
 	}
-	return data.GetPayload(), nil
-}
 
-// ClearAlertTimings deletes all alert timing configurations and returns any error encountered.
-func (a *serviceImpl) ClearAlertTimings() error {
-	currentTimings, err := a.ListAlertTimings()
+	ctx := context.Background()
+	list, err := client.List(ctx, metav1.ListOptions{})
 	if err != nil {
-		return err
+		return nil, fmt.Errorf("failed to list time intervals via app platform api: %w", err)
 	}
-	for _, t := range currentTimings {
-		p := provisioning.NewDeleteMuteTimingParams()
-		p.Name = t.Name
-		_, deleteErr := a.GetClient().Provisioning.DeleteMuteTiming(p)
-		if deleteErr != nil {
-			slog.Error(deleteErr.Error())
+
+	results := make([]*domain.TimeIntervalGdg, 0, len(list.Items))
+	for i := range list.Items {
+		gdg := &domain.TimeIntervalGdg{
+			Resource:      list.Items[i].Object,
+			GdgApiVersion: apiVersion,
 		}
-	}
-	return nil
-}
-
-// UploadAlertTimings uploads mute timing intervals from a JSON file to the provisioning API.
-// It returns the names of successfully uploaded timings or an error if reading/parsing fails.
-func (a *serviceImpl) UploadAlertTimings() ([]string, error) {
-	var (
-		err   error
-		rawDS []byte
-	)
-
-	data := make([]*models.MuteTimeInterval, 0)
-	currentTimings, err := a.ListAlertTimings()
-	if err != nil {
-		return nil, err
-	}
-	m := make(map[string]*models.MuteTimeInterval)
-	for ndx, i := range currentTimings {
-		m[i.Name] = currentTimings[ndx]
-	}
-
-	fileLocation := a.Resources.BuildResourcePath(a.GrafanaConf, timingsFile, domain.AlertingResource, a.IsLocal(), false)
-	if rawDS, err = a.Storage.ReadFile(fileLocation); err != nil {
-		return nil, fmt.Errorf("failed to read file.  file: %s, err: %w", fileLocation, err)
-	}
-	if err = json.Unmarshal(rawDS, &data); err != nil {
-		return nil, fmt.Errorf("failed to unmarshall file, file:%s, err: %w", fileLocation, err)
-	}
-
-	var result []string
-	for _, entry := range data {
-		if _, ok := m[entry.Name]; ok {
-			p := provisioning.NewPutMuteTimingParams()
-			p.Body = entry
-			p.XDisableProvenance = new("true")
-			_, err = a.GetClient().Provisioning.PutMuteTiming(p)
-		} else {
-			p := provisioning.NewPostMuteTimingParams()
-			p.Body = entry
-			p.XDisableProvenance = new("true")
-			_, err = a.GetClient().Provisioning.PostMuteTiming(p)
-		}
-		if err != nil {
-			slog.Error("unable to upload template", "template", entry.Name, "err", err)
+		// Filter by the human-readable spec.name, not the base64 metadata.name.
+		if name != "" && gdg.Name() != name {
 			continue
 		}
-		result = append(result, entry.Name)
+		results = append(results, gdg)
 	}
-	return result, nil
+	return results, nil
+}
+
+// DownloadAlertTimings saves matching time intervals to the configured storage
+// location, one file per interval named after its metadata.name. If name is
+// non-empty, only that interval is downloaded.
+func (a *serviceImpl) DownloadAlertTimings(name string) ([]string, error) {
+	intervals, err := a.ListAlertTimings(name)
+	if err != nil {
+		return nil, err
+	}
+
+	var files []string
+	for _, interval := range intervals {
+		// Use human-readable spec.name for the filename on disk.
+		displayName := interval.Name()
+		if displayName == "" {
+			slog.Warn("skipping time interval without a spec.name")
+			continue
+		}
+
+		packed, marshalErr := json.MarshalIndent(interval, "", "\t")
+		if marshalErr != nil {
+			return nil, fmt.Errorf("unable to serialize data to JSON. %w", marshalErr)
+		}
+
+		filePath := a.Resources.BuildResourcePath(a.GrafanaConf, displayName, domain.TimeIntervalResource, a.IsLocal(), false)
+		if writeErr := a.Storage.WriteFile(filePath, packed); writeErr != nil {
+			return nil, fmt.Errorf("unable to write file. %w", writeErr)
+		}
+		files = append(files, filePath)
+	}
+	return files, nil
+}
+
+// ClearAlertTimings deletes matching time intervals. If name is non-empty,
+// only that interval is deleted.
+func (a *serviceImpl) ClearAlertTimings(name string) ([]string, error) {
+	client, _, _, err := a.timeIntervalClient()
+	if err != nil {
+		return nil, err
+	}
+
+	intervals, err := a.ListAlertTimings(name)
+	if err != nil {
+		return nil, err
+	}
+
+	ctx := context.Background()
+	var cleared []string
+	for _, interval := range intervals {
+		displayName := interval.Name()
+		metaName := interval.MetadataName()
+		if metaName == "" {
+			slog.Warn("skipping time interval without a metadata name")
+			continue
+		}
+
+		if delErr := client.Delete(ctx, metaName, metav1.DeleteOptions{}); delErr != nil {
+			slog.Error("unable to delete time interval", "name", displayName, "err", delErr)
+			continue
+		}
+		cleared = append(cleared, displayName)
+	}
+	return cleared, nil
+}
+
+// UploadAlertTimings makes the server fully reflect local storage: it
+// creates/updates every matching local interval, then removes any matching
+// server-side interval that has no local file, since GDG is the source of
+// truth. If name is non-empty, only that interval is reconciled.
+func (a *serviceImpl) UploadAlertTimings(name string) ([]string, error) {
+	client, ns, apiVersion, err := a.timeIntervalClient()
+	if err != nil {
+		return nil, err
+	}
+
+	intervalsPath := a.GrafanaConf.GetPath(domain.TimeIntervalResource, a.GrafanaConf.GetOrganizationName())
+	filesInDir, err := a.Storage.FindAllFiles(intervalsPath, true)
+	if err != nil {
+		return nil, fmt.Errorf("unable to find any time intervals to upload from storage engine, err: %w", err)
+	}
+
+	ctx := context.Background()
+	local := make(map[string]bool)
+	var uploaded []string
+	for _, file := range filesInDir {
+		if !strings.HasSuffix(file, ".json") {
+			slog.Debug("Only json files are supported, skipping", "filename", file)
+			continue
+		}
+		rawEntity, readErr := a.Storage.ReadFile(file)
+		if readErr != nil {
+			slog.Warn("Unable to read file", "filename", file, "err", readErr)
+			continue
+		}
+
+		var gdg domain.TimeIntervalGdg
+		if umErr := json.Unmarshal(rawEntity, &gdg); umErr != nil {
+			slog.Warn("Failed to unmarshal time interval resource", "filename", file, "err", umErr)
+			continue
+		}
+		// Use human-readable spec.name for filtering and tracking; metadata.name
+		// (base64 encoded by Grafana) is used only for K8s API calls.
+		displayName := gdg.Name()
+		if displayName == "" {
+			slog.Warn("skipping time interval file without a spec.name", "filename", file)
+			continue
+		}
+		if name != "" && displayName != name {
+			continue
+		}
+		local[displayName] = true
+
+		obj := &unstructured.Unstructured{Object: gdg.Resource}
+		obj.SetNamespace(ns)
+		obj.SetAPIVersion(apiVersion)
+		obj.SetKind(domain.TimeIntervalKind)
+		obj.SetResourceVersion("")
+
+		metaName := gdg.MetadataName()
+		if upErr := upsertTimeInterval(ctx, client, metaName, obj); upErr != nil {
+			slog.Error("unable to upload time interval", "name", displayName, "file", file, "err", upErr)
+			continue
+		}
+		uploaded = append(uploaded, displayName)
+	}
+
+	serverIntervals, err := a.ListAlertTimings(name)
+	if err != nil {
+		return uploaded, fmt.Errorf("unable to list time intervals to prune orphaned entries: %w", err)
+	}
+	for _, interval := range serverIntervals {
+		displayName := interval.Name()
+		metaName := interval.MetadataName()
+		if displayName == "" || local[displayName] {
+			continue
+		}
+		if metaName == "" {
+			slog.Warn("skipping prune: time interval has no metadata.name", "name", displayName)
+			continue
+		}
+		if delErr := client.Delete(ctx, metaName, metav1.DeleteOptions{}); delErr != nil {
+			slog.Error("unable to remove time interval with no local file", "name", displayName, "err", delErr)
+			continue
+		}
+	}
+
+	return uploaded, nil
+}
+
+// upsertTimeInterval creates the time interval resource if it does not already
+// exist, or updates it (carrying over the current resourceVersion) if it does.
+func upsertTimeInterval(ctx context.Context, client dynamic.ResourceInterface, name string, obj *unstructured.Unstructured) error {
+	existing, err := client.Get(ctx, name, metav1.GetOptions{})
+	if err != nil {
+		if !apierrors.IsNotFound(err) {
+			return fmt.Errorf("unable to check for existing time interval %q: %w", name, err)
+		}
+		// Grafana derives metadata.name from spec.name server-side on creation;
+		// sending it in the POST body causes a "metadata.name should be empty" error.
+		obj.SetName("")
+		_, err = client.Create(ctx, obj, metav1.CreateOptions{})
+		return err
+	}
+
+	obj.SetResourceVersion(existing.GetResourceVersion())
+	_, err = client.Update(ctx, obj, metav1.UpdateOptions{})
+	return err
 }
