@@ -15,12 +15,12 @@ require (
 	github.com/aws/smithy-go v1.28.9
 	github.com/bep/simplecobra v0.8.0
 	github.com/brianvoe/gofakeit/v7 v7.15.0
-	github.com/carlmjohnson/requests v0.26.3
 	github.com/extism/go-sdk v1.7.1
 	github.com/go-openapi/strfmt v0.27.4
 	github.com/go-viper/mapstructure/v2 v2.5.0
 	github.com/google/go-cmp v0.7.0
 	github.com/google/uuid v1.6.0
+	github.com/gophertools/requests/v2 v2.26.0
 	github.com/gosimple/slug v1.15.0
 	github.com/grafana/grafana-foundation-sdk/go v0.0.22
 	github.com/grafana/grafana-openapi-client-go v0.0.0-20261015192556-fcf0a80b71e9

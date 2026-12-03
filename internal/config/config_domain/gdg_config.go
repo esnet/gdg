@@ -188,7 +188,7 @@ type SecureEntity struct {
 
 // BuildHTTPClient constructs an *http.Client that respects the application's
 // TLS and transport middleware configuration. Use this for plain HTTP calls
-// (e.g. carlmjohnson/requests) that do NOT go through the OpenAPI client.
+// (e.g. gophertools/requests) that do NOT go through the OpenAPI client.
 // The OpenAPI client's transport stack (getNewClient) manages TLS separately
 // via TransportConfig.TLSConfig — do not use BuildHTTPClient there.
 func (app *GDGAppConfiguration) BuildHTTPClient() *http.Client {

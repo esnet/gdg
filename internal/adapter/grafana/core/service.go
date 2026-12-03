@@ -17,7 +17,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/carlmjohnson/requests"
 	"github.com/esnet/gdg/internal/adapter/grafana/extended"
 	"github.com/esnet/gdg/internal/adapter/storage"
 	configDomain "github.com/esnet/gdg/internal/config/config_domain"
@@ -26,6 +25,7 @@ import (
 	"github.com/esnet/gdg/internal/ports/outbound"
 	"github.com/esnet/gdg/pkg/encode"
 	"github.com/go-openapi/strfmt"
+	"github.com/gophertools/requests/v2"
 	"github.com/grafana/grafana-openapi-client-go/client"
 	"github.com/grafana/grafana-openapi-client-go/client/search"
 	"github.com/grafana/grafana-openapi-client-go/models"
