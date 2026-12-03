@@ -1,0 +1,47 @@
+internal/ports/outbound/mocks/AlertingApi.go
+  h_5c3111fc5355aa 308-369,651-712,1002-1063,1352-1413
+internal/domain/routing_tree_test.go
+  h_5c3111fc5355aa 1-100
+internal/adapter/grafana/alerting/routing_trees.go
+  h_5c3111fc5355aa 1-230
+internal/domain/routing_tree.go
+  h_5c3111fc5355aa 1-95
+cli/backup/alerting_routingtree_test.go
+  h_5c3111fc5355aa 1-400
+cli/backup/alerting_routingtree.go
+  h_5c3111fc5355aa 13-23,25,29-30,33-36,44-51,60-62,66,68-69,71-73,75-79,85-86,95-97,101,103-104,106-108,110-114,120-125,127,131,134-136,140,142-147,149-151,153,159-164,166,170,173-178,182,184-193,195
+  h_5c3111fc5355aa 53,57,88,92,109
+internal/ports/outbound/mocks/AlertingService.go
+  h_5c3111fc5355aa 308-369,651-712,1002-1063,1352-1413
+internal/adapter/grafana/alerting/routing_trees_client_test.go
+  h_5c3111fc5355aa 1-102
+cli/backup/alerting.go
+  h_5c3111fc5355aa 24
+internal/ports/outbound/api_alerting.go
+  h_5c3111fc5355aa 14,58-81
+internal/ports/outbound/mocks/GrafanaService.go
+  h_5c3111fc5355aa 422-483,2030-2091,3476-3537,4859-4920
+internal/adapter/grafana/alerting/routing_trees_test.go
+  h_5c3111fc5355aa 1-577
+internal/adapter/grafana/alerting/routing_trees_client.go
+  h_5c3111fc5355aa 1-34
+internal/ports/outbound/mocks/AlertRoutingTrees.go
+  h_5c3111fc5355aa 1-285
+website/content/current/usage_guide/backup_guide.md
+  h_5c3111fc5355aa 68-86,89-92,94-97,100-105,109-111
+internal/domain/resource_type.go
+  h_5c3111fc5355aa 28,42
+internal/domain/resource_type_test.go
+  h_5c3111fc5355aa 23,47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9634b3c74c67b73718ce7a4f2cfbaeb5ad3fa9f1",
+  "prompts": {},
+  "humans": {
+    "h_5c3111fc5355aa": {
+      "author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
