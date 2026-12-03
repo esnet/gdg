@@ -10,11 +10,59 @@ toc: true
 
 ## Release Notes for v0.10.0
 
-**Release Date: TBD**
+**Release Date: 12/03/2026**
 
----
 
-### Breaking Changes (v0.10.0)
+### Fixes:
+  - bug: v2 upload dashboard did not replace existing dashboards.
+
+### New Features
+
+ - Adding GSM Lookup Plugin (#636)
+ - Migrating to versioned docs (#645)
+ - feat: centralize http client and unified logging transport (#646)
+ - feat: fixing env vars precedence over secure auth file (#654)
+
+### Breaking Changes
+
+#### Alerting:
+
+The alerting API has been going through some aggressive changes and they are rapidly changing. To keep up with all the
+features they are adding, gdg will focus mainly on the new K8s style API which may or may not be supported by your version of
+grafana.
+
+
+  - Contact points are using a different payload pattern. Do a new download to update the format.
+  - Policy has been replaced with routing tree and added support for multiple trees.
+  - mute-timing format has changed as well
+
+
+
+#### Config changes, http logging
+http logging has been replaced by a more standard logging pattern. The change
+introduced a config change outlined below.
+
+Legacy pattern below has been replaced ...
+```yaml
+global:
+  debug: false
+  ignore_ssl_errors: true
+  retry_count: 1
+  retry_delay: 1s
+```
+
+with the following pattern:
+
+```yaml
+global:
+  logging:
+    verbose: false
+    http_traffic:
+      headers: false
+      body: false
+
+
+```
 
 #### Environment Variables Now Take Precedence Over Secure Auth Files
 
@@ -26,7 +74,7 @@ files, on a per-field basis.
 
 Previously, `GDG_CONTEXTS__<CTX>__TOKEN` and `GDG_CONTEXTS__<CTX>__PASSWORD`
 were only consulted when the secure auth file (`auth_<context>.yaml`) was
-missing or unreadable. From v0.10.0 onward they are **always** evaluated and
+missing or unreadable. From v0.10.0 onward, they are **always** evaluated and
 take precedence over the file.
 
 Field-level merging applies: if you set only `TOKEN` via env, the `PASSWORD`
@@ -68,3 +116,12 @@ auth file (`s3_<storage>.yaml`) on a per-field basis.
 
 Per cloud provides ENV keys like AWS_SECRET Keys are untouched, but they may conflict with GDG's behavior. its recommend
 to unset them to avoid client confusion.
+
+### chores, non-user facing
+
+- Disable Enterprise test for external contributors (#637)
+- tech: Refactoring for go1.27 and filter updates (#600)
+- Switching from minio to pgsty/silo fork (#644)
+- Adding AI policy to contributing.md guide. (#648)
+- chore: fixing pnpm build
+- chore: cleanup k8s and http client behavior (#662)
