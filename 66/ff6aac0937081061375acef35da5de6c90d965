@@ -1,0 +1,18 @@
+cli/backup/alerting_routingtree.go
+  h_5c3111fc5355aa 5,10,176-181
+cli/backup/alerting_routingtree_test.go
+  h_5c3111fc5355aa 7,342-348,356,373-380
+internal/ports/outbound/api_alerting.go
+  h_5c3111fc5355aa 18,53-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "66ff6aac0937081061375acef35da5de6c90d965",
+  "prompts": {},
+  "humans": {
+    "h_5c3111fc5355aa": {
+      "author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
