@@ -3,7 +3,7 @@ secure_config:
     - '#.receivers.#.settings.url'
     - '#.receivers.#.settings.password'
     - '#.receivers.#.settings.token'
-
+    - '#.receivers.#.settings.integrationKey'
 
 plugins:
   cipher:
