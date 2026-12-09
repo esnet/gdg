@@ -1,0 +1,26 @@
+internal/adapter/grafana/alerting/contactpoints.go
+  s_bb317f90ca62af::t_4a0606a52b0fdb 105,107
+internal/adapter/grafana/alerting/contactpoints_test.go
+  s_bb317f90ca62af::t_66e482a0fcee28 1-166
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "580464a98521f69a62f197643a54feace08b5a54",
+  "prompts": {},
+  "humans": {
+    "h_5c3111fc5355aa": {
+      "author": "Samir Faci <samir@es.net>"
+    }
+  },
+  "sessions": {
+    "s_bb317f90ca62af": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da30698dfffeWW1hyEGnM7t9eo",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
