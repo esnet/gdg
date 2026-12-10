@@ -35,17 +35,11 @@ import (
 type dashboardStore struct {
 	mu         sync.Mutex
 	items      map[string]map[string]any // name → raw object
-	getCalls   map[string]int
-	createCalls map[string]int
-	updateCalls map[string]int
 }
 
 func newDashboardStore(existing ...string) *dashboardStore {
 	s := &dashboardStore{
 		items:        make(map[string]map[string]any),
-		getCalls:     make(map[string]int),
-		createCalls:  make(map[string]int),
-		updateCalls:  make(map[string]int),
 	}
 	for _, name := range existing {
 		s.items[name] = serverDashboardObj(name, "rv-existing")
@@ -127,7 +121,6 @@ func uploadDashboardV2Server(t *testing.T, store *dashboardStore) *httptest.Serv
 
 		switch r.Method {
 		case http.MethodGet:
-			store.getCalls[name]++
 			obj, exists := store.items[name]
 			if !exists {
 				w.Header().Set("Content-Type", "application/json")
@@ -156,7 +149,6 @@ func uploadDashboardV2Server(t *testing.T, store *dashboardStore) *httptest.Serv
 			if meta, ok := body["metadata"].(map[string]any); ok {
 				bodyName, _ = meta["name"].(string)
 			}
-			store.createCalls[bodyName]++
 			if _, exists := store.items[bodyName]; exists {
 				// AlreadyExists — should not happen in LBYL flow
 				w.WriteHeader(http.StatusConflict)
@@ -184,7 +176,6 @@ func uploadDashboardV2Server(t *testing.T, store *dashboardStore) *httptest.Serv
 					bodyName, _ = meta["name"].(string)
 				}
 			}
-			store.updateCalls[bodyName]++
 			if meta, ok := body["metadata"].(map[string]any); ok {
 				meta["resourceVersion"] = "rv-updated"
 			}
