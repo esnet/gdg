@@ -108,7 +108,7 @@ The interactive config wizard (`gdg tools ctx add`) includes an "Alert Settings"
 
 ### Dashboard Settings
 
-The entries under `dashboard_settings` define custom behavior for how dashboards are imported.  They can be typically ignored unless you wish to enable a specialized behavior.
+The entries under `dashboard_settings` define custom behavior for how dashboards are imported and exported. They can be typically ignored unless you wish to enable a specialized behavior.
 
 Valid values are:
 
