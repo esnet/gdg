@@ -102,9 +102,9 @@ func (a *serviceImpl) UploadContactPoints() ([]string, error) {
 		return nil, err
 	}
 	m := make(map[string]*models.ReceiverExport)
-	for ndx, i := range currentContacts {
+	for _, i := range currentContacts {
 		for _, item := range i.Receivers {
-			m[item.UID] = i.Receivers[ndx]
+			m[item.UID] = item
 		}
 	}
 
