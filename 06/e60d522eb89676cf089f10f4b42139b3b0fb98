@@ -1,0 +1,20 @@
+internal/adapter/grafana/api/dashboards_v2_client_test.go
+  s_81646e13fdb328::t_50cc55943057e2 292-342
+  s_81646e13fdb328::t_4a830e550b3cd7 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "06e60d522eb89676cf089f10f4b42139b3b0fb98",
+  "prompts": {},
+  "sessions": {
+    "s_81646e13fdb328": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da2d48936ffegN4CEMMhp2WIOh",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
