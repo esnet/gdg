@@ -173,7 +173,7 @@ func (d *DashboardServiceImpl) uploadDashboardsV2(filterReq outbound.Filter, fil
 			continue
 		}
 
-		if upErr := upsertDashboardV2(ctx, client, name, obj); upErr != nil {
+		if upErr := upsertDashboardV2(ctx, client, obj); upErr != nil {
 			slog.Warn("error uploading dashboard", "dashboard-filename", file, "err", upErr)
 			continue
 		}

@@ -6,8 +6,6 @@ import (
 	"fmt"
 
 	"github.com/esnet/gdg/internal/domain"
-
-	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
@@ -38,32 +36,10 @@ func (d *DashboardServiceImpl) dashboardV2Client() (dynamic.ResourceInterface, s
 	return dyn.Resource(gvr).Namespace(ns), ns, apiVersion, nil
 }
 
-// upsertDashboardV2 updates an existing dashboard or creates it if absent. It uses
-// a read-first (Get → Create/Update) strategy because Grafana's App Platform returns
-// a Conflict error — not AlreadyExists — when a Create carries a stale
-// grafana.app/deprecatedInternalID label, which the old try-create-then-fallback
-// approach could not catch.
-func upsertDashboardV2(ctx context.Context, client dynamic.ResourceInterface, name string, obj *unstructured.Unstructured) error {
-	existing, err := client.Get(ctx, name, metav1.GetOptions{})
-	if err != nil && !apierrors.IsNotFound(err) {
-		return fmt.Errorf("unable to check for existing dashboard %q: %w", name, err)
-	}
-
-	if apierrors.IsNotFound(err) {
-		// Dashboard does not exist yet — create it.
-		if _, createErr := client.Create(ctx, obj, metav1.CreateOptions{}); createErr != nil {
-			return createErr
-		}
-		return nil
-	}
-
-	// Dashboard already exists — carry over the current resourceVersion for
-	// optimistic concurrency, then replace it.
-	obj.SetResourceVersion(existing.GetResourceVersion())
-	if _, updateErr := client.Update(ctx, obj, metav1.UpdateOptions{}); updateErr != nil {
-		return updateErr
-	}
-	return nil
+// upsertDashboardV2 uses Grafana's Update endpoint to create or replace a dashboard.
+func upsertDashboardV2(ctx context.Context, client dynamic.ResourceInterface, obj *unstructured.Unstructured) error {
+	_, err := client.Update(ctx, obj, metav1.UpdateOptions{})
+	return err
 }
 
 // toUnstructured builds the unstructured object sent to the dynamic client directly
