@@ -23,7 +23,7 @@ require (
 	github.com/gophertools/requests/v2 v2.26.0
 	github.com/gosimple/slug v1.15.0
 	github.com/grafana/grafana-foundation-sdk/go v0.0.22
-	github.com/grafana/grafana-openapi-client-go v0.0.0-20261015192556-fcf0a80b71e9
+	github.com/grafana/grafana-openapi-client-go v0.0.0-20261204140603-79c6cf8e22bd
 	github.com/jedib0t/go-pretty/v6 v6.9.4
 	github.com/jellydator/ttlcache/v3 v3.4.1
 	github.com/joho/godotenv v1.5.1
