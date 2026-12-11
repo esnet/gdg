@@ -308,8 +308,8 @@ github.com/gosimple/unidecode v1.0.1 h1:hZzFTMMqSswvf0LBJZCZgThIZrpDHFXux9KeGmn6
 github.com/gosimple/unidecode v1.0.1/go.mod h1:CP0Cr1Y1kogOtx0bJblKzsVWrqYaqfNOnHzpgWw4Awc=
 github.com/grafana/grafana-foundation-sdk/go v0.0.22 h1:bE+NJ+nE/ouwQaXtPQTz98yIzevuXlyZ4L5pdPLyiC4=
 github.com/grafana/grafana-foundation-sdk/go v0.0.22/go.mod h1:48EA8jF85SrReYflLa39Sk34b6NpxwJPBwjF3TJgRpE=
-github.com/grafana/grafana-openapi-client-go v0.0.0-20261015192556-fcf0a80b71e9 h1:Syibw2nqTKqFFH+A0uJ0WrgtS1lXz855BCkJ3jRfsW4=
-github.com/grafana/grafana-openapi-client-go v0.0.0-20261015192556-fcf0a80b71e9/go.mod h1:PXtva3h2Xdf1uzsYtF5QP+ln8/VjBKRLVZCVhMFlsQE=
+github.com/grafana/grafana-openapi-client-go v0.0.0-20261204140603-79c6cf8e22bd h1:svYXMmOk25N5yORQvipbjuY/YWLR6IFs+CkOlIcbgvE=
+github.com/grafana/grafana-openapi-client-go v0.0.0-20261204140603-79c6cf8e22bd/go.mod h1:URbJAmPxdWo8DpW5Ra7crLUETdxezMGVnvyltRV+1tE=
 github.com/huandu/xstrings v1.6.7 h1:Hh3moo2dj7NobtyNTvFPhQnaemZ6qfHfqWqRHRi640s=
 github.com/huandu/xstrings v1.6.7/go.mod h1:y5/lhBue+AyNmUVz9RLU9xbLR0o4KIIExikq4ovT0aE=
 github.com/ianlancetaylor/demangle v0.0.0-20261130012334-e0087895d102 h1:KYNwyQf/JLlUi5rWZ+nYhcaQuX88mqMs/RKwpjNFXa0=
