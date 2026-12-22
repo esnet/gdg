@@ -8,32 +8,14 @@ import (
 	"github.com/esnet/gdg/internal/domain"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
-	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/dynamic"
 )
 
-// dashboardV2Client returns a namespaced dynamic client for dashboard resources,
-// the resolved namespace, and the resolved API version string. The API group
-// version is auto-discovered from the Grafana App Platform;
-// DashboardV2Version is used when discovery fails.
+// dashboardV2Client returns a namespaced dynamic client for dashboard resources
+// using the server's preferred API version (auto-discovered). Used for read
+// operations (List, Download, Delete) where the manifest version is not relevant.
 func (d *DashboardServiceImpl) dashboardV2Client() (dynamic.ResourceInterface, string, string, error) {
-	cfg, err := d.K8sRestConfig()
-	if err != nil {
-		return nil, "", "", err
-	}
-	dyn, err := dynamic.NewForConfig(cfg)
-	if err != nil {
-		return nil, "", "", fmt.Errorf("unable to build dynamic client: %w", err)
-	}
-	version := d.DiscoverAPIGroupVersion(domain.DashboardV2Group, domain.DashboardV2Version)
-	gvr := schema.GroupVersionResource{
-		Group:    domain.DashboardV2Group,
-		Version:  version,
-		Resource: domain.DashboardV2Resource,
-	}
-	ns := d.K8sNamespace()
-	apiVersion := domain.DashboardV2Group + "/" + version
-	return dyn.Resource(gvr).Namespace(ns), ns, apiVersion, nil
+	return d.K8sResourceClient(domain.DashboardDescriptor)
 }
 
 // upsertDashboardV2 uses Grafana's Update endpoint to create or replace a dashboard.

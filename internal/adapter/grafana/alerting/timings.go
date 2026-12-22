@@ -112,12 +112,12 @@ func (a *serviceImpl) ClearAlertTimings(name string) ([]string, error) {
 // creates/updates every matching local interval, then removes any matching
 // server-side interval that has no local file, since GDG is the source of
 // truth. If name is non-empty, only that interval is reconciled.
+//
+// Each file's gdg_api_version is used to resolve the target API version via
+// ResolveAPIVersion: if the manifest version is still served by the server,
+// it is used exactly; otherwise the closest matching served version is chosen
+// and a warning is logged.
 func (a *serviceImpl) UploadAlertTimings(name string) ([]string, error) {
-	client, ns, apiVersion, err := a.timeIntervalClient()
-	if err != nil {
-		return nil, err
-	}
-
 	intervalsPath := a.GrafanaConf.GetPath(domain.TimeIntervalResource, a.GrafanaConf.GetOrganizationName())
 	filesInDir, err := a.Storage.FindAllFiles(intervalsPath, true)
 	if err != nil {
@@ -155,6 +155,14 @@ func (a *serviceImpl) UploadAlertTimings(name string) ([]string, error) {
 		}
 		local[displayName] = true
 
+		// Resolve the API version from the manifest, then build a per-file client.
+		resolvedVersion := a.ResolveAPIVersion(domain.TimeIntervalDescriptor, gdg.GdgApiVersion)
+		client, ns, apiVersion, clientErr := a.K8sResourceClientForVersion(domain.TimeIntervalDescriptor, resolvedVersion)
+		if clientErr != nil {
+			slog.Error("unable to build K8s client for time interval upload", "name", displayName, "file", file, "err", clientErr)
+			continue
+		}
+
 		obj := &unstructured.Unstructured{Object: gdg.Resource}
 		obj.SetNamespace(ns)
 		obj.SetAPIVersion(apiVersion)
@@ -169,6 +177,12 @@ func (a *serviceImpl) UploadAlertTimings(name string) ([]string, error) {
 		uploaded = append(uploaded, displayName)
 	}
 
+	// Prune: remove server-side intervals with no local file. Use the preferred
+	// server version for the prune client (no manifest to read from).
+	pruneClient, _, _, err := a.timeIntervalClient()
+	if err != nil {
+		return uploaded, fmt.Errorf("unable to build client for time interval prune step: %w", err)
+	}
 	serverIntervals, err := a.ListAlertTimings(name)
 	if err != nil {
 		return uploaded, fmt.Errorf("unable to list time intervals to prune orphaned entries: %w", err)
@@ -183,7 +197,7 @@ func (a *serviceImpl) UploadAlertTimings(name string) ([]string, error) {
 			slog.Warn("skipping prune: time interval has no metadata.name", "name", displayName)
 			continue
 		}
-		if delErr := client.Delete(ctx, metaName, metav1.DeleteOptions{}); delErr != nil {
+		if delErr := pruneClient.Delete(ctx, metaName, metav1.DeleteOptions{}); delErr != nil {
 			slog.Error("unable to remove time interval with no local file", "name", displayName, "err", delErr)
 			continue
 		}

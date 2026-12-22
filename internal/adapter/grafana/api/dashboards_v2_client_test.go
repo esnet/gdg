@@ -170,6 +170,66 @@ func TestK8sNamespace_BasicAuth_UsesConfiguredOrgName(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
+// dashboardV2Client discovery tests
+// ---------------------------------------------------------------------------
+
+// TestDashboardV2Client_UsesDescriptor verifies that dashboardV2Client delegates
+// to K8sResourceClient(DashboardDescriptor) and therefore uses the version
+// discovered from GET /apis rather than a hardcoded fallback.
+func TestDashboardV2Client_UsesDescriptor(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/org", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": 1, "name": "Main Org."})
+	})
+	mux.HandleFunc("/apis", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"groups": []map[string]any{
+				{
+					"name":             "dashboard.grafana.app",
+					"versions":         []map[string]any{{"version": "vFuture", "groupVersion": "dashboard.grafana.app/vFuture"}},
+					"preferredVersion": map[string]any{"version": "vFuture"},
+				},
+			},
+		})
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	svc := newTestDashboardService(t, server.URL, authToken)
+
+	_, _, apiVersion, err := svc.dashboardV2Client()
+
+	require.NoError(t, err)
+	assert.Equal(t, "dashboard.grafana.app/vFuture", apiVersion,
+		"dashboardV2Client must use the discovered version, not the hardcoded fallback")
+}
+
+// TestDashboardV2Client_FallsBackOnDiscoveryFailure verifies that when discovery
+// fails, dashboardV2Client falls back to DashboardV2Version.
+func TestDashboardV2Client_FallsBackOnDiscoveryFailure(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/org", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": 1, "name": "Main Org."})
+	})
+	mux.HandleFunc("/apis", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	svc := newTestDashboardService(t, server.URL, authToken)
+
+	_, _, apiVersion, err := svc.dashboardV2Client()
+
+	require.NoError(t, err)
+	assert.Equal(t, "dashboard.grafana.app/v2", apiVersion,
+		"dashboardV2Client must fall back to DashboardV2Version when discovery fails")
+}
+
+// ---------------------------------------------------------------------------
 // stubResourceClient — minimal dynamic.ResourceInterface for unit testing
 // upsertDashboardV2 without pulling in k8s.io/client-go/dynamic/fake (which
 // introduces a structured-merge-diff/v7 transitive dependency that conflicts

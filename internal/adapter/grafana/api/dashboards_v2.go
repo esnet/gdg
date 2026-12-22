@@ -16,6 +16,7 @@ import (
 	"github.com/tidwall/pretty"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/client-go/dynamic"
 )
 
 // labelDeprecatedInternalID is the Grafana App Platform label that carries the
@@ -109,34 +110,62 @@ func (d *DashboardServiceImpl) downloadDashboardsV2(filterReq outbound.Filter) [
 }
 
 // uploadDashboardsV2 uploads dashboards via the App Platform API.
-// It is an unexported adapter-layer helper called by uploadDashboardsMixed, which
+// It is an unexported adapter-layer helper called by UploadDashboards, which
 // pre-reads all files and passes only v2-format entries via the files map
 // (path → raw bytes), eliminating redundant storage calls in this function.
 // Pruning is handled by the caller via pruneDashboards.
+//
+// Each file's gdg_api_version is used to resolve the target API version via
+// ResolveAPIVersion: if the manifest version is still served by the server, it
+// is used exactly; otherwise the closest matching served version is chosen and
+// a warning is logged. Clients are cached by resolved version so that the common
+// case — all files at the same version — reuses a single HTTP transport.
+//
+// TODO: when partitionDashboardFiles is updated to route all v2-format files
+// (any GdgApiVersion with group dashboard.grafana.app) to v2Files, the per-file
+// version cache here will handle mixed-version batches automatically.
 func (d *DashboardServiceImpl) uploadDashboardsV2(filterReq outbound.Filter, files map[string][]byte) ([]string, error) {
 	if filterReq == nil {
 		filterReq = NewDashboardFilter(d.GdgConfig, "", "", "")
 	}
 
-	client, ns, apiVersion, err := d.dashboardV2Client()
-	if err != nil {
-		return nil, err
-	}
-
 	folderNameUIDMap := d.GetFolderNameUIDMap(d.ListFolders(NewFolderFilter(d.GdgConfig)))
 	seen := make(map[string]bool)
 
+	// Cache clients by resolved version to avoid creating O(n) HTTP transports.
+	type clientEntry struct {
+		client     dynamic.ResourceInterface
+		ns         string
+		apiVersion string
+	}
+	clientCache := make(map[string]clientEntry)
+	getClient := func(gdgApiVersion string) (dynamic.ResourceInterface, string, string, error) {
+		resolvedVersion := d.ResolveAPIVersion(domain.DashboardDescriptor, gdgApiVersion)
+		if entry, ok := clientCache[resolvedVersion]; ok {
+			return entry.client, entry.ns, entry.apiVersion, nil
+		}
+		client, ns, apiVersion, err := d.K8sResourceClientForVersion(domain.DashboardDescriptor, resolvedVersion)
+		if err != nil {
+			return nil, "", "", err
+		}
+		clientCache[resolvedVersion] = clientEntry{client, ns, apiVersion}
+		return client, ns, apiVersion, nil
+	}
+
 	ctx := context.Background()
 	var uploaded []string
+	skipped := 0
 	for file, rawBoard := range files {
 		gdg := &domain.DashboardV2Gdg{}
 		if umErr := json.Unmarshal(rawBoard, gdg); umErr != nil {
 			slog.Warn("Failed to unmarshal dashboard resource", "filename", file, "err", umErr)
+			skipped++
 			continue
 		}
 		dr := gdg.Resource
 		if dr == nil {
 			slog.Warn("Skipping file: not a v2 dashboard format (missing resource field), use v1 upload path instead", "file", file)
+			skipped++
 			continue
 		}
 
@@ -148,12 +177,14 @@ func (d *DashboardServiceImpl) uploadDashboardsV2(filterReq outbound.Filter, fil
 
 		if !d.dashboardV2PassesFilters(filterReq, dr, folderName) {
 			slog.Debug("dashboard failed filter check, skipping", "file", file)
+			skipped++
 			continue
 		}
 
 		folderUID, resolveErr := d.resolveDashboardV2Folder(folderName, folderNameUIDMap)
 		if resolveErr != nil {
 			slog.Warn("unable to resolve/create folder, skipping", "folder", folderName, "err", resolveErr)
+			skipped++
 			continue
 		}
 		dr.SetFolderUID(folderUID)
@@ -161,25 +192,38 @@ func (d *DashboardServiceImpl) uploadDashboardsV2(filterReq outbound.Filter, fil
 		name := dr.Name
 		if seen[name] {
 			slog.Warn("dashboard with same name already processed, skipping", "name", name, "file", file)
+			skipped++
 			continue
 		}
 		seen[name] = true
+
+		client, ns, apiVersion, clientErr := getClient(gdg.GdgApiVersion)
+		if clientErr != nil {
+			slog.Warn("unable to build K8s client for dashboard upload", "file", file, "err", clientErr)
+			skipped++
+			continue
+		}
 
 		sanitizeForApply(dr, ns)
 
 		obj, convErr := toUnstructured(*dr, apiVersion)
 		if convErr != nil {
 			slog.Warn("unable to encode dashboard for upload", "file", file, "err", convErr)
+			skipped++
 			continue
 		}
 
 		if upErr := upsertDashboardV2(ctx, client, obj); upErr != nil {
 			slog.Warn("error uploading dashboard", "dashboard-filename", file, "err", upErr)
+			skipped++
 			continue
 		}
 		uploaded = append(uploaded, file)
 	}
 
+	if skipped > 0 && len(uploaded) == 0 && len(files) > 0 {
+		return nil, fmt.Errorf("all %d v2 dashboard file(s) failed to upload", len(files))
+	}
 	return uploaded, nil
 }
 

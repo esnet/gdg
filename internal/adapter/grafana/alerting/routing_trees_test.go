@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 
@@ -575,3 +576,190 @@ func TestUploadRoutingTrees_PruneRespectsNameFilter(t *testing.T) {
 	_, stillExists := state.items["orphan-out-of-scope"]
 	assert.True(t, stillExists, "trees outside the --name filter must not be pruned")
 }
+
+// ---------------------------------------------------------------------------
+// Manifest-driven version resolution tests
+// ---------------------------------------------------------------------------
+
+// versionCapturingServer builds a fake Grafana that:
+//   - Serves /apis with the given served/preferred versions for RoutingTreeGroup.
+//   - Records every API path used for POST/PUT (the upload path) in capturedPaths.
+//   - Answers all K8s resource requests with 404 (so upsert takes the Create path).
+func versionCapturingServer(
+	t *testing.T,
+	servedVersions []string,
+	preferredVersion string,
+	capturedPaths *[]string,
+	mu *sync.Mutex,
+) *httptest.Server {
+	t.Helper()
+
+	apiGroups := []map[string]any{}
+	versions := make([]map[string]any, len(servedVersions))
+	for i, v := range servedVersions {
+		versions[i] = map[string]any{
+			"groupVersion": domain.RoutingTreeGroup + "/" + v,
+			"version":      v,
+		}
+	}
+	apiGroups = append(apiGroups, map[string]any{
+		"name":             domain.RoutingTreeGroup,
+		"versions":         versions,
+		"preferredVersion": map[string]any{"version": preferredVersion},
+	})
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/org", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": 1, "name": "Main Org."})
+	})
+	mux.HandleFunc("/apis", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"groups": apiGroups})
+	})
+	// Catch-all for all /apis/... paths: record the path, then:
+	//   - GET on a collection path (no trailing name segment) → empty list
+	//   - GET on an item path (has a name segment) → 404 (triggers Create in upsert)
+	//   - POST → echo body back (Create succeeded)
+	mux.HandleFunc("/apis/", func(w http.ResponseWriter, r *http.Request) {
+		if mu != nil {
+			mu.Lock()
+		}
+		if capturedPaths != nil {
+			*capturedPaths = append(*capturedPaths, r.Method+":"+r.URL.Path)
+		}
+		if mu != nil {
+			mu.Unlock()
+		}
+
+		switch r.Method {
+		case http.MethodGet:
+			// Distinguish collection GET (list) from item GET (single resource) by
+			// counting path segments. A collection path has 6 slashes:
+			//   /apis/<group>/<version>/namespaces/<ns>/<resource>
+			// An item path has 7:
+			//   /apis/<group>/<version>/namespaces/<ns>/<resource>/<name>
+			segments := 0
+			for _, c := range r.URL.Path {
+				if c == '/' {
+					segments++
+				}
+			}
+			if segments <= 6 {
+				// Collection GET: return empty list so the prune step sees nothing to prune.
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"apiVersion": domain.RoutingTreeGroup + "/" + preferredVersion,
+					"kind":       "RoutingTreeList",
+					"metadata":   map[string]any{},
+					"items":      []any{},
+				})
+			} else {
+				// Item GET: 404 so upsert takes the Create path.
+				w.WriteHeader(http.StatusNotFound)
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"kind": "Status", "status": "Failure", "reason": "NotFound", "code": 404,
+				})
+			}
+		case http.MethodPost:
+			w.Header().Set("Content-Type", "application/json")
+			var body map[string]any
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			_ = json.NewEncoder(w).Encode(body)
+		default:
+			w.WriteHeader(http.StatusMethodNotAllowed)
+		}
+	})
+
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+	return server
+}
+
+// writeRoutingTreeFileWithVersion writes a routing tree file with a specific gdg_api_version.
+func writeRoutingTreeFileWithVersion(t *testing.T, svc *serviceImpl, name, receiver, gdgApiVersion string) {
+	t.Helper()
+	gdg := &domain.RoutingTreeGdg{
+		Resource:      routingTreeItem(name, receiver, 1),
+		GdgApiVersion: gdgApiVersion,
+	}
+	raw, err := json.Marshal(gdg)
+	require.NoError(t, err)
+	path := svc.Resources.BuildResourcePath(svc.GrafanaConf, name, domain.RoutingTreeResource, true, false)
+	require.NoError(t, svc.Storage.WriteFile(path, raw))
+}
+
+// TestUploadRoutingTrees_ManifestVersionResolution verifies that when the
+// manifest declares a version that the server no longer serves (v1alpha1),
+// the upload uses the closest matching served version (v1beta1 in this case,
+// as the highest-stability same-major version).
+func TestUploadRoutingTrees_ManifestVersionResolution(t *testing.T) {
+	var capturedPaths []string
+	var mu sync.Mutex
+
+	// Server no longer serves v1alpha1 — only v1beta1; preferred is v1beta1.
+	// Manifest declares the outdated v1alpha1 (dropped by the server).
+	server := versionCapturingServer(t,
+		[]string{"v1beta1"},
+		"v1beta1",
+		&capturedPaths,
+		&mu,
+	)
+	svc := newTestUploadService(t, server.URL)
+
+	manifestVersion := domain.RoutingTreeGroup + "/v1alpha1"
+	writeRoutingTreeFileWithVersion(t, svc, "my-tree", "devnull", manifestVersion)
+
+	uploaded, err := svc.UploadRoutingTrees("")
+
+	require.NoError(t, err)
+	require.Equal(t, []string{"my-tree"}, uploaded)
+
+	// The upload path must use v1beta1 (closest match), not v1alpha1 (manifest version).
+	mu.Lock()
+	defer mu.Unlock()
+	require.NotEmpty(t, capturedPaths, "expected at least one API call")
+	for _, entry := range capturedPaths {
+		if strings.Contains(entry, "POST:") && strings.Contains(entry, "routingtrees") {
+			assert.Contains(t, entry, "/v1beta1/", "upload must use resolved version v1beta1, not manifest version v1alpha1")
+			return
+		}
+	}
+	t.Errorf("no routing tree POST path captured; got: %v", capturedPaths)
+}
+
+// TestUploadRoutingTrees_ExactManifestVersion verifies that when the manifest
+// declares a version that the server still serves, it is used exactly.
+func TestUploadRoutingTrees_ExactManifestVersion(t *testing.T) {
+	var capturedPaths []string
+	var mu sync.Mutex
+
+	// Server serves v1beta1 as the only version.
+	server := versionCapturingServer(t,
+		[]string{"v1beta1"},
+		"v1beta1",
+		&capturedPaths,
+		&mu,
+	)
+	svc := newTestUploadService(t, server.URL)
+
+	manifestVersion := domain.RoutingTreeGroup + "/v1beta1"
+	writeRoutingTreeFileWithVersion(t, svc, "exact-tree", "devnull", manifestVersion)
+
+	uploaded, err := svc.UploadRoutingTrees("")
+
+	require.NoError(t, err)
+	require.Equal(t, []string{"exact-tree"}, uploaded)
+
+	mu.Lock()
+	defer mu.Unlock()
+	for _, entry := range capturedPaths {
+		if strings.Contains(entry, "POST:") && strings.Contains(entry, "routingtrees") {
+			assert.Contains(t, entry, "/v1beta1/", "exact manifest version must be used as-is")
+			return
+		}
+	}
+	t.Errorf("no routing tree POST path captured; got: %v", capturedPaths)
+}
+
+

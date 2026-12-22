@@ -56,16 +56,14 @@ func (d *DashboardResourceV2) SetFolderUID(uid string) {
 }
 
 // DashboardV2Gdg is the GDG-internal wrapper around a DashboardResourceV2.
-// It carries bookkeeping fields that are written to local storage alongside the
-// resource but are never sent to the Grafana API.
+// It embeds ResourceEnvelope[*DashboardResourceV2] so Resource, NestedPath,
+// and GdgApiVersion are promoted — all existing field access is unchanged.
 //
 //   - Resource      holds the pure API envelope (what Grafana sends/receives).
 //   - NestedPath    is the resolved folder path used for the on-disk storage layout.
 //   - GdgApiVersion records the API version in use at download time
-//     (GdgApiVersionV1 or GdgApiVersionV2).  At upload time this is compared
-//     against the target server to detect format mismatches early.
+//     (GdgApiVersionV1 or GdgApiVersionV2). At upload time this drives version
+//     resolution via ResolveAPIVersion.
 type DashboardV2Gdg struct {
-	Resource      *DashboardResourceV2 `json:"resource"`
-	NestedPath    string               `json:"nested_path"`
-	GdgApiVersion string               `json:"gdg_api_version"`
+	ResourceEnvelope[*DashboardResourceV2]
 }

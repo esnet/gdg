@@ -31,6 +31,9 @@ import (
 	"github.com/grafana/grafana-openapi-client-go/models"
 	"github.com/jellydator/ttlcache/v3"
 	"github.com/samber/lo"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/transport"
 )
@@ -61,10 +64,9 @@ type Service struct {
 	LookupSvc      outbound.LookupService
 	Resources      ports.Resources
 
-	// discoveredVersions caches API group version discovery results with a 5-minute
-	// TTL so long-running processes pick up version changes without paying a network
-	// cost on every CRUD operation.
-	discoveredVersions *ttlcache.Cache[string, string]
+	// discoveredGroups caches full APIGroupInfo (preferred + all served versions) with
+	// a 5-minute TTL. Used by DiscoverAPIGroup, DiscoverAPIGroupVersion, and ResolveAPIVersion.
+	discoveredGroups *ttlcache.Cache[string, *APIGroupInfo]
 }
 
 // NewService constructs a Service from the given dependencies.
@@ -482,47 +484,53 @@ const apiVersionCacheTTL = 5 * time.Minute
 // DiscoverAPIGroupVersion queries the Grafana App Platform discovery endpoint
 // (GET /apis) to find the preferred version for the given API group.
 // Results are cached for apiVersionCacheTTL. Returns fallback on any failure.
+//
+// Callers that need the full list of served versions should use DiscoverAPIGroup.
 func (b *Service) DiscoverAPIGroupVersion(group, fallback string) string {
-	if b.discoveredVersions == nil {
-		b.discoveredVersions = ttlcache.New[string, string](
-			ttlcache.WithTTL[string, string](apiVersionCacheTTL),
-			ttlcache.WithDisableTouchOnHit[string, string](),
+	info, err := b.DiscoverAPIGroup(group)
+	if err != nil || info.PreferredVersion == "" {
+		return fallback
+	}
+	return info.PreferredVersion
+}
+
+// DiscoverAPIGroup queries the Grafana App Platform discovery endpoint (GET /apis)
+// and returns the full version information for the given API group: both the
+// preferred version and all served versions. Results are cached for apiVersionCacheTTL.
+// Returns an error when the endpoint is unreachable or the group is not found.
+//
+// NOTE: k8s.io/client-go/discovery would be the natural implementation here,
+// but importing it triggers a sigs.k8s.io/structured-merge-diff v6/v7 conflict
+// with the current k8s.io/apimachinery@v0.37.3 dependency. This plain HTTP
+// implementation decodes into the standard metav1.APIGroupList type, so the
+// migration to the discovery client is mechanical once the conflict is resolved.
+func (b *Service) DiscoverAPIGroup(group string) (*APIGroupInfo, error) {
+	if b.discoveredGroups == nil {
+		b.discoveredGroups = ttlcache.New[string, *APIGroupInfo](
+			ttlcache.WithTTL[string, *APIGroupInfo](apiVersionCacheTTL),
+			ttlcache.WithDisableTouchOnHit[string, *APIGroupInfo](),
 		)
 	}
-	if item := b.discoveredVersions.Get(group); item != nil {
-		return item.Value()
+	if item := b.discoveredGroups.Get(group); item != nil {
+		return item.Value(), nil
 	}
-	version := b.fetchAPIGroupVersion(group, fallback)
-	b.discoveredVersions.Set(group, version, ttlcache.DefaultTTL)
-	return version
+	info, err := b.fetchAPIGroup(group)
+	if err != nil {
+		return nil, err
+	}
+	b.discoveredGroups.Set(group, info, ttlcache.DefaultTTL)
+	return info, nil
 }
 
-// apiGroupList is a minimal representation of the Kubernetes APIGroupList
-// response returned by GET /apis on a Grafana App Platform instance.
-type apiGroupList struct {
-	Groups []apiGroup `json:"groups"`
-}
-
-type apiGroup struct {
-	Name             string          `json:"name"`
-	PreferredVersion apiGroupVersion `json:"preferredVersion"`
-}
-
-type apiGroupVersion struct {
-	Version string `json:"version"`
-}
-
-// fetchAPIGroupVersion performs the actual GET /apis discovery call.
-// It honours IgnoreSSL and TransportWrapper. This is the raw-HTTP path used
-// for non-OpenAPI discovery requests.
-//
-// TODO: replace with k8s.io/client-go/discovery once k8s.io/apimachinery@v0.38
-// is released and the structured-merge-diff v6/v7 conflict is resolved.
-func (b *Service) fetchAPIGroupVersion(group, fallback string) string {
+// fetchAPIGroup performs the actual GET /apis discovery call.
+// It decodes the response into metav1.APIGroupList (the standard Kubernetes type)
+// so the mapping to APIGroupInfo is straightforward and consistent with what
+// k8s.io/client-go/discovery.ServerGroups() would return.
+func (b *Service) fetchAPIGroup(group string) (*APIGroupInfo, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	var result apiGroupList
+	var result metav1.APIGroupList
 	req := requests.URL(strings.TrimRight(b.GrafanaConf.GetURL(), "/") + "/apis").
 		Client(b.GdgConfig.BuildHTTPClient())
 
@@ -534,20 +542,73 @@ func (b *Service) fetchAPIGroupVersion(group, fallback string) string {
 	}
 
 	if err := req.ToJSON(&result).Fetch(ctx); err != nil {
-		slog.Warn("API group version discovery: request failed", "group", group, "err", err)
-		return fallback
+		slog.Warn("API group discovery: request failed", "group", group, "err", err)
+		return nil, fmt.Errorf("API group discovery request failed for %q: %w", group, err)
 	}
 
 	for _, g := range result.Groups {
-		if g.Name == group {
-			if v := g.PreferredVersion.Version; v != "" {
-				slog.Debug("discovered API group preferred version", "group", group, "version", v)
-				return v
+		if g.Name != group {
+			continue
+		}
+		info := &APIGroupInfo{
+			PreferredVersion: g.PreferredVersion.Version,
+		}
+		for _, v := range g.Versions {
+			if v.Version != "" {
+				info.ServedVersions = append(info.ServedVersions, v.Version)
 			}
 		}
+		// Ensure preferred is in ServedVersions if Versions was empty (older servers).
+		if len(info.ServedVersions) == 0 && info.PreferredVersion != "" {
+			info.ServedVersions = []string{info.PreferredVersion}
+		}
+		slog.Debug("discovered API group versions", "group", group,
+			"preferred", info.PreferredVersion,
+			"served", info.ServedVersions,
+		)
+		return info, nil
 	}
-	slog.Warn("API group not found in discovery, using fallback", "group", group, "fallback", fallback)
-	return fallback
+
+	return nil, fmt.Errorf("API group %q not found in discovery endpoint", group)
+}
+
+// ---------------------------------------------------------------------------
+// App Platform generic K8s client factories
+// ---------------------------------------------------------------------------
+
+// K8sResourceClient builds a namespaced dynamic client for any resource
+// described by a ResourceDescriptor, using the server's preferred API version
+// (auto-discovered via DiscoverAPIGroupVersion). Use K8sResourceClientForVersion
+// when uploading files that carry a specific gdg_api_version.
+//
+// Returns (client, namespace, apiVersion, error).
+func (b *Service) K8sResourceClient(desc domain.ResourceDescriptor) (dynamic.ResourceInterface, string, string, error) {
+	version := b.DiscoverAPIGroupVersion(desc.Group, desc.FallbackVersion)
+	return b.K8sResourceClientForVersion(desc, version)
+}
+
+// K8sResourceClientForVersion builds a namespaced dynamic client for the given
+// resource descriptor and an explicit API version. Use this when uploading a
+// manifest whose gdg_api_version has already been resolved via ResolveAPIVersion.
+//
+// Returns (client, namespace, apiVersion, error).
+func (b *Service) K8sResourceClientForVersion(desc domain.ResourceDescriptor, version string) (dynamic.ResourceInterface, string, string, error) {
+	cfg, err := b.K8sRestConfig()
+	if err != nil {
+		return nil, "", "", err
+	}
+	dyn, err := dynamic.NewForConfig(cfg)
+	if err != nil {
+		return nil, "", "", fmt.Errorf("unable to build dynamic client: %w", err)
+	}
+	gvr := schema.GroupVersionResource{
+		Group:    desc.Group,
+		Version:  version,
+		Resource: desc.ResourceName,
+	}
+	ns := b.K8sNamespace()
+	apiVersion := desc.Group + "/" + version
+	return dyn.Resource(gvr).Namespace(ns), ns, apiVersion, nil
 }
 
 // IsEnterprise returns true if the connected Grafana instance runs an Enterprise licence.
