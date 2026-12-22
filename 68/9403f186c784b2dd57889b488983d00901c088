@@ -1,0 +1,39 @@
+internal/adapter/grafana/core/api_group_info.go
+  s_c0ab741978dac5::t_a33618dea2638c 1-122
+internal/adapter/grafana/core/version_resolver.go
+  s_c0ab741978dac5::t_c99a5fe6701a63 1-52
+docs/superpowers/plans/2026-12-22-app-platform-versioning.md
+  s_c0ab741978dac5::t_5ea16a22bc0ffd 1-343
+internal/domain/resource_envelope.go
+  s_c0ab741978dac5::t_caefda4b43c949 1-11
+internal/domain/resource_envelope_test.go
+  s_c0ab741978dac5::t_991cc38bf0cb95 1-100
+internal/adapter/grafana/core/version_resolver_test.go
+  s_c0ab741978dac5::t_33ccfbccfaa8c0 2-5,9-11,22-75,77-101,103-111,119-122
+  s_c0ab741978dac5::t_a1ad3469c08dfd 1,6-7,12-14,16-17,19-21,76,102,112-118
+  s_c0ab741978dac5::t_e054e1527c1dad 8,15,18
+internal/adapter/grafana/core/service.go
+  s_c0ab741978dac5::t_ea81a3a3a1d8a7 602,604-636,638-640
+  s_c0ab741978dac5::t_7259cf6f935c68 34-35
+  s_c0ab741978dac5::t_86e3b074223c08 490-491,493-508,511-512,514-519,529-531,535-536,539-541,545,561-562,566-574,577-601
+  s_c0ab741978dac5::t_b32417ed969ba9 66-67,69-72
+  s_c0ab741978dac5::t_d03c52a7396901 603
+internal/domain/resource_descriptor.go
+  s_c0ab741978dac5::t_269cd6eb941f51 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "689403f186c784b2dd57889b488983d00901c088",
+  "prompts": {},
+  "sessions": {
+    "s_c0ab741978dac5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d61821bfbffenQGDtYbmes3gu0",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
