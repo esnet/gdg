@@ -398,3 +398,244 @@ func TestUploadDashboardsV2_MultipleFiles_MixOfNewAndExisting(t *testing.T) {
 	require.NoError(t, err)
 	assert.Len(t, uploaded, 3, "all three dashboards (1 new + 2 existing) must succeed")
 }
+
+// ---------------------------------------------------------------------------
+// Manifest-driven version resolution tests
+// ---------------------------------------------------------------------------
+
+// dashboardVersionCapturingServer builds a fake Grafana server that:
+//   - Serves /apis with given versions for dashboard.grafana.app
+//   - Records every request path+method in capturedPaths
+//   - Returns 404 on item GET (so upsert takes the Create path)
+//   - Returns 201 on POST (create succeeded)
+func dashboardVersionCapturingServer(
+	t *testing.T,
+	servedVersions []string,
+	preferredVersion string,
+	capturedPaths *[]string,
+	mu *sync.Mutex,
+) *httptest.Server {
+	t.Helper()
+
+	versions := make([]map[string]any, len(servedVersions))
+	for i, v := range servedVersions {
+		versions[i] = map[string]any{
+			"groupVersion": "dashboard.grafana.app/" + v,
+			"version":      v,
+		}
+	}
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/org", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": 1, "name": "Main Org."})
+	})
+	mux.HandleFunc("/api/search", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode([]any{})
+	})
+	mux.HandleFunc("/apis", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/apis" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"groups": []map[string]any{
+				{
+					"name":             "dashboard.grafana.app",
+					"versions":         versions,
+					"preferredVersion": map[string]any{"version": preferredVersion},
+				},
+			},
+		})
+	})
+	// Catch-all for all /apis/dashboard.grafana.app/... paths.
+	mux.HandleFunc("/apis/dashboard.grafana.app/", func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		*capturedPaths = append(*capturedPaths, r.Method+":"+r.URL.Path)
+		mu.Unlock()
+
+		// Count slashes to distinguish collection vs item path.
+		// Collection: /apis/<group>/<version>/namespaces/<ns>/dashboards (6 slashes)
+		// Item:       /apis/<group>/<version>/namespaces/<ns>/dashboards/<name> (7 slashes)
+		slashes := strings.Count(r.URL.Path, "/")
+		switch r.Method {
+		case http.MethodGet:
+			if slashes <= 6 {
+				// Collection GET — return empty list for prune step.
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"apiVersion": "dashboard.grafana.app/" + preferredVersion,
+					"kind":       "DashboardList",
+					"metadata":   map[string]any{},
+					"items":      []any{},
+				})
+			} else {
+				// Item GET — 404 so upsert takes the Update path with no prior resourceVersion.
+				w.WriteHeader(http.StatusNotFound)
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"kind": "Status", "status": "Failure", "reason": "NotFound", "code": 404,
+				})
+			}
+		case http.MethodPut:
+			// upsertDashboardV2 always uses Update (PUT), even for new dashboards.
+			var body map[string]any
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(body)
+		case http.MethodPost:
+			var body map[string]any
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(body)
+		default:
+			w.WriteHeader(http.StatusMethodNotAllowed)
+		}
+	})
+
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+	return server
+}
+
+// v2UploadJSONWithVersion returns a DashboardV2Gdg JSON envelope with a specific gdg_api_version.
+func v2UploadJSONWithVersion(name, title, gdgApiVersion string) []byte {
+	return []byte(fmt.Sprintf(`{
+		"gdg_api_version": %q,
+		"nested_path": "General",
+		"resource": {
+			"apiVersion": %q,
+			"kind": "Dashboard",
+			"metadata": {"name": %q, "namespace": "default"},
+			"spec": {"title": %q}
+		}
+	}`, gdgApiVersion, gdgApiVersion, name, title))
+}
+
+// TestUploadDashboardsV2_AllFilesFailReturnsError verifies that when every file
+// fails to upload (e.g. due to a bad K8s config), uploadDashboardsV2 returns an
+// error rather than silently returning (nil, nil).
+func TestUploadDashboardsV2_AllFilesFailReturnsError(t *testing.T) {
+	// Point at an unreachable server so K8sRestConfig succeeds but every K8s call fails.
+	// The /api/search and /api/org stubs are needed for the folder-resolution pre-step.
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/org", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": 1, "name": "Main Org."})
+	})
+	mux.HandleFunc("/api/search", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode([]any{})
+	})
+	// /apis returns a valid response so discovery works and K8sResourceClientForVersion succeeds.
+	// The actual dashboard endpoint returns 500 to cause every upload to fail.
+	mux.HandleFunc("/apis", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/apis" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"groups": []any{map[string]any{
+				"name":             "dashboard.grafana.app",
+				"versions":         []map[string]any{{"version": "v2", "groupVersion": "dashboard.grafana.app/v2"}},
+				"preferredVersion": map[string]any{"version": "v2"},
+			}},
+		})
+	})
+	mux.HandleFunc("/apis/dashboard.grafana.app/", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	})
+
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+	svc := newUploadTestService(t, server.URL)
+
+	files := map[string][]byte{
+		"org_main-org/dashboards/General/dash1.json": v2UploadJSON("dash1", "Dashboard 1"),
+		"org_main-org/dashboards/General/dash2.json": v2UploadJSON("dash2", "Dashboard 2"),
+	}
+
+	uploaded, err := svc.uploadDashboardsV2(nil, files)
+
+	assert.Empty(t, uploaded)
+	require.Error(t, err, "all files failing must produce an error, not silent (nil, nil)")
+}
+
+// TestUploadDashboardsV2_ManifestVersionResolution verifies that when a manifest
+// declares a version the server no longer serves (v1), the upload uses the closest
+// matching served version (v2) and not the outdated manifest version.
+func TestUploadDashboardsV2_ManifestVersionResolution(t *testing.T) {
+	var capturedPaths []string
+	var mu sync.Mutex
+
+	// Server no longer serves v1 — only v2.
+	server := dashboardVersionCapturingServer(t,
+		[]string{"v2"},
+		"v2",
+		&capturedPaths,
+		&mu,
+	)
+	svc := newUploadTestService(t, server.URL)
+
+	// Manifest claims dashboard.grafana.app/v1 (not served by this server).
+	files := map[string][]byte{
+		"org_main-org/dashboards/General/my-dash.json": v2UploadJSONWithVersion(
+			"my-dash", "My Dashboard", "dashboard.grafana.app/v1",
+		),
+	}
+
+	uploaded, err := svc.uploadDashboardsV2(nil, files)
+
+	require.NoError(t, err)
+	require.Len(t, uploaded, 1)
+
+	mu.Lock()
+	defer mu.Unlock()
+	for _, entry := range capturedPaths {
+		if strings.Contains(entry, "PUT:") && strings.Contains(entry, "dashboards") {
+			assert.Contains(t, entry, "/v2/",
+				"upload must use resolved version v2, not manifest version v1")
+			return
+		}
+	}
+	t.Errorf("no dashboard PUT path captured; got: %v", capturedPaths)
+}
+
+// TestUploadDashboardsV2_ExactManifestVersion verifies that when a manifest
+// declares a version the server still serves, it is used exactly.
+func TestUploadDashboardsV2_ExactManifestVersion(t *testing.T) {
+	var capturedPaths []string
+	var mu sync.Mutex
+
+	server := dashboardVersionCapturingServer(t,
+		[]string{"v2"},
+		"v2",
+		&capturedPaths,
+		&mu,
+	)
+	svc := newUploadTestService(t, server.URL)
+
+	files := map[string][]byte{
+		"org_main-org/dashboards/General/my-dash.json": v2UploadJSONWithVersion(
+			"my-dash", "My Dashboard", "dashboard.grafana.app/v2",
+		),
+	}
+
+	uploaded, err := svc.uploadDashboardsV2(nil, files)
+
+	require.NoError(t, err)
+	require.Len(t, uploaded, 1)
+
+	mu.Lock()
+	defer mu.Unlock()
+	for _, entry := range capturedPaths {
+		if strings.Contains(entry, "PUT:") && strings.Contains(entry, "dashboards") {
+			assert.Contains(t, entry, "/v2/", "exact manifest version must be used as-is")
+			return
+		}
+	}
+	t.Errorf("no dashboard PUT path captured; got: %v", capturedPaths)
+}

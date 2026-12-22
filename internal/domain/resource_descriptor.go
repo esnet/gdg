@@ -23,3 +23,11 @@ var TimeIntervalDescriptor = ResourceDescriptor{
 	ResourceName:    TimeIntervalResourceName,
 	Kind:            TimeIntervalKind,
 }
+
+// DashboardDescriptor is the ResourceDescriptor for the Dashboard App Platform resource.
+var DashboardDescriptor = ResourceDescriptor{
+	Group:           DashboardV2Group,
+	FallbackVersion: DashboardV2Version,
+	ResourceName:    DashboardV2Resource,
+	Kind:            DashboardV2Kind,
+}

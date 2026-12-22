@@ -348,7 +348,7 @@ func getNestedFolder(folderTitle, folderUID string, folderUidMap map[string]*dom
 // UploadDashboards finds all the dashboards in the configured location and exports them to grafana.
 // if the folder doesn't exist, it'll be created.
 // uploadDashboardsV1 uploads dashboards via the legacy /api/dashboards endpoint.
-// It is an unexported adapter-layer helper called by uploadDashboardsMixed, which
+// It is an unexported adapter-layer helper called by UploadDashboards, which
 // pre-reads all files and passes only v1-format entries via the files map
 // (path → raw bytes), eliminating redundant storage calls in this function.
 // Pruning is handled by the caller via pruneDashboards.
