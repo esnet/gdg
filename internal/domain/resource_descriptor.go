@@ -15,3 +15,11 @@ var RoutingTreeDescriptor = ResourceDescriptor{
 	ResourceName:    RoutingTreeResourceName,
 	Kind:            RoutingTreeKind,
 }
+
+// TimeIntervalDescriptor is the ResourceDescriptor for the TimeInterval App Platform resource.
+var TimeIntervalDescriptor = ResourceDescriptor{
+	Group:           TimeIntervalGroup,
+	FallbackVersion: TimeIntervalVersion,
+	ResourceName:    TimeIntervalResourceName,
+	Kind:            TimeIntervalKind,
+}
