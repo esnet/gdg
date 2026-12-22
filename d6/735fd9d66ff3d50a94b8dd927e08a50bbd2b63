@@ -1,0 +1,39 @@
+internal/domain/resource_descriptor.go
+  s_c0ab741978dac5::t_3a37282b25a1df 26-33
+internal/adapter/grafana/api/dashboards_v2_client_test.go
+  s_c0ab741978dac5::t_3d6e6db7c8a0cb 172-231
+internal/adapter/grafana/api/dashboards_v2.go
+  s_c0ab741978dac5::t_57ec8728a63e9e 117-120,201-202,204-205
+  s_c0ab741978dac5::t_1db64ec7de2867 19
+  s_c0ab741978dac5::t_bf8cb58de16d5a 113,121-126,135-154,157,162,168,180,187,195,200,203,212,218,224-226
+  s_c0ab741978dac5::t_ab223a113643c5 206
+internal/adapter/grafana/api/dashboards.go
+  s_c0ab741978dac5::t_c620ba1569d11f 351
+internal/adapter/grafana/api/dashboards_v2_client.go
+  s_c0ab741978dac5::t_b4cf39aac3449c 14-16,18
+internal/adapter/grafana/api/dashboards_v2_upload_test.go
+  s_c0ab741978dac5::t_9cc059a930e297 517-566
+  s_c0ab741978dac5::t_d43b12a21e7f40 475,481-486
+  s_c0ab741978dac5::t_f27f1d3f9266b0 598,604,635,640
+  s_c0ab741978dac5::t_7352af8d45be8b 401-474,476-480,487-516,567-597,599-603,605-634,636-639,641
+internal/adapter/grafana/api/dashboard_service.go
+  s_c0ab741978dac5::t_70e0c907ac870f 195
+internal/domain/dashboard_v2.go
+  s_c0ab741978dac5::t_60bb72a2d01707 59-60,65-66,68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d6735fd9d66ff3d50a94b8dd927e08a50bbd2b63",
+  "prompts": {},
+  "sessions": {
+    "s_c0ab741978dac5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d61821bfbffenQGDtYbmes3gu0",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
