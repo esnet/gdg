@@ -1,0 +1,23 @@
+internal/adapter/grafana/core/service.go
+  s_c0ab741978dac5::t_2e9441452421a1 67
+internal/adapter/grafana/core/api_group_info.go
+  s_c0ab741978dac5::t_4054ea1dde08d7 118
+internal/adapter/grafana/alerting/routing_trees_test.go
+  s_c0ab741978dac5::t_be7e8aa78e1dd2 637-641
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "883f575922dbdd5aa50a1ff71f5acf0f2c2cc030",
+  "prompts": {},
+  "sessions": {
+    "s_c0ab741978dac5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d61821bfbffenQGDtYbmes3gu0",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
