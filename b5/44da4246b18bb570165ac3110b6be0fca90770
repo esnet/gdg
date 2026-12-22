@@ -1,0 +1,57 @@
+internal/adapter/grafana/core/api_group_info.go
+  s_c0ab741978dac5::t_a33618dea2638c 1-3,4-117
+  s_c0ab741978dac5::t_4054ea1dde08d7 118
+internal/adapter/grafana/core/version_resolver.go
+  s_c0ab741978dac5::t_c99a5fe6701a63 1-52
+docs/superpowers/plans/2026-12-22-app-platform-versioning.md
+  s_c0ab741978dac5::t_5ea16a22bc0ffd 1-343
+internal/domain/resource_envelope.go
+  s_c0ab741978dac5::t_caefda4b43c949 1-11
+internal/domain/resource_envelope_test.go
+  s_c0ab741978dac5::t_991cc38bf0cb95 1-100
+internal/adapter/grafana/core/version_resolver_test.go
+  s_c0ab741978dac5::t_33ccfbccfaa8c0 2-5,9-11,22-75,77-101,103-111,119-122
+  s_c0ab741978dac5::t_a1ad3469c08dfd 1,6-7,12-14,16-17,19-21,76,102,112-118
+  s_c0ab741978dac5::t_e054e1527c1dad 8,15,18
+internal/adapter/grafana/core/service.go
+  s_c0ab741978dac5::t_ea81a3a3a1d8a7 587-619,621-623
+  s_c0ab741978dac5::t_7259cf6f935c68 34-35
+  s_c0ab741978dac5::t_86e3b074223c08 486-487,489-504,507-508,510-515,525-527,531-532,535-537,541,557-558,562-570,573-586
+  s_c0ab741978dac5::t_b32417ed969ba9 66,68
+  s_c0ab741978dac5::t_2e9441452421a1 67
+internal/domain/resource_descriptor.go
+  s_c0ab741978dac5::t_269cd6eb941f51 1-9
+  s_c0ab741978dac5::t_efdf778ddda61f 10-17
+internal/adapter/grafana/alerting/routing_trees_client.go
+  s_c0ab741978dac5::t_9474987f19ca12 8-10,12
+internal/domain/routing_tree.go
+  s_c0ab741978dac5::t_eb80f233de6a79 36-39,41
+internal/adapter/grafana/alerting/routing_trees.go
+  s_c0ab741978dac5::t_d463eab689856d 149-154,191-198,212-217,227
+internal/adapter/grafana/alerting/routing_trees_test.go
+  s_c0ab741978dac5::t_523a04c33f5cc1 757
+  s_c0ab741978dac5::t_8cb79da84e6fad 579-619,624-628,630-636,664-699,702,704-720,725-727,729-755,759-761,763-765
+  s_c0ab741978dac5::t_1858de5c8f8efa 620-623,629,642-663
+  s_c0ab741978dac5::t_99e15cdec1cb94 10
+  s_c0ab741978dac5::t_10d62b091c862b 721-722,724,728
+  s_c0ab741978dac5::t_7109e5d7854ecc 756,758,762
+  s_c0ab741978dac5::t_93755eaf2cd3c1 700-701,703
+  s_c0ab741978dac5::t_d1139678d74102 723
+  s_c0ab741978dac5::t_be7e8aa78e1dd2 637-641
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b544da4246b18bb570165ac3110b6be0fca90770",
+  "prompts": {},
+  "sessions": {
+    "s_c0ab741978dac5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d61821bfbffenQGDtYbmes3gu0",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
