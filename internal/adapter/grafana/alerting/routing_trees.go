@@ -146,12 +146,13 @@ func (a *serviceImpl) resetRoutingTree(ctx context.Context, client dynamic.Resou
 // GDG is the source of truth for what should exist. If name is non-empty,
 // only that tree is reconciled — both the upload and the prune step are
 // scoped to it.
+//
+// Each file's gdg_api_version is used to resolve the target API version via
+// ResolveAPIVersion: if the manifest version is still served by the server,
+// it is used exactly; otherwise the closest matching served version is chosen
+// and a warning is logged. This ensures manifests downloaded against an older
+// API version are uploaded correctly even after a Grafana upgrade.
 func (a *serviceImpl) UploadRoutingTrees(name string) ([]string, error) {
-	client, ns, apiVersion, err := a.routingTreeClient()
-	if err != nil {
-		return nil, err
-	}
-
 	treesPath := a.GrafanaConf.GetPath(domain.RoutingTreeResource, a.GrafanaConf.GetOrganizationName())
 	filesInDir, err := a.Storage.FindAllFiles(treesPath, true)
 	if err != nil {
@@ -187,6 +188,14 @@ func (a *serviceImpl) UploadRoutingTrees(name string) ([]string, error) {
 		}
 		local[treeName] = true
 
+		// Resolve the API version from the manifest, then build a per-file client.
+		resolvedVersion := a.ResolveAPIVersion(domain.RoutingTreeDescriptor, gdg.GdgApiVersion)
+		client, ns, apiVersion, clientErr := a.K8sResourceClientForVersion(domain.RoutingTreeDescriptor, resolvedVersion)
+		if clientErr != nil {
+			slog.Error("unable to build K8s client for routing tree upload", "name", treeName, "file", file, "err", clientErr)
+			continue
+		}
+
 		obj := &unstructured.Unstructured{Object: gdg.Resource}
 		obj.SetNamespace(ns)
 		obj.SetAPIVersion(apiVersion)
@@ -200,6 +209,12 @@ func (a *serviceImpl) UploadRoutingTrees(name string) ([]string, error) {
 		uploaded = append(uploaded, treeName)
 	}
 
+	// Prune: remove server-side trees with no local file. Use the preferred
+	// server version for the prune client (no manifest to read from).
+	pruneClient, _, _, err := a.routingTreeClient()
+	if err != nil {
+		return uploaded, fmt.Errorf("unable to build client for routing tree prune step: %w", err)
+	}
 	serverTrees, err := a.ListRoutingTrees(name)
 	if err != nil {
 		return uploaded, fmt.Errorf("unable to list routing trees to prune orphaned entries: %w", err)
@@ -209,7 +224,7 @@ func (a *serviceImpl) UploadRoutingTrees(name string) ([]string, error) {
 		if treeName == "" || local[treeName] {
 			continue
 		}
-		if err := a.deleteOrResetRoutingTree(ctx, client, treeName); err != nil {
+		if err := a.deleteOrResetRoutingTree(ctx, pruneClient, treeName); err != nil {
 			slog.Error("unable to remove routing tree with no local file", "name", treeName, "err", err)
 			continue
 		}
