@@ -1,0 +1,28 @@
+internal/domain/time_interval.go
+  s_c0ab741978dac5::t_0e5415ac336264 18-20,22
+internal/adapter/grafana/alerting/timings.go
+  s_c0ab741978dac5::t_6933c4c71e1404 115-119,158-165,180-185,200
+internal/adapter/grafana/alerting/timings_test.go
+  s_c0ab741978dac5::t_ac0126e34020ae 11
+  s_c0ab741978dac5::t_7df6886371e0a2 478-562
+internal/adapter/grafana/alerting/timings_client.go
+  s_c0ab741978dac5::t_115b18ddade2c2 9-11,13
+internal/domain/resource_descriptor.go
+  s_c0ab741978dac5::t_c764fc10778d71 18-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bcaadbec7bd2cf4d3d76738278ceb559a740dc45",
+  "prompts": {},
+  "sessions": {
+    "s_c0ab741978dac5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d61821bfbffenQGDtYbmes3gu0",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": "Samir Faci <samir@es.net>"
+    }
+  }
+}
