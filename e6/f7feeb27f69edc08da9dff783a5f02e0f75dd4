@@ -1,0 +1,24 @@
+internal/adapter/grafana/core/service.go
+  s_6a611c99ef3c52::t_456e6139c4f784 536-541
+internal/adapter/grafana/core/version_resolver_test.go
+  s_6a611c99ef3c52::t_898d009de07684 63
+  s_6a611c99ef3c52::t_2730aabc6e30dd 4-9,15,19-62
+  s_6a611c99ef3c52::t_d4da3fd9e281cd 107,109-117,122-123,125-133,137-138
+  s_6a611c99ef3c52::t_79fea103f48519 108,118-121,124,134-136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e6f7feeb27f69edc08da9dff783a5f02e0f75dd4",
+  "prompts": {},
+  "sessions": {
+    "s_6a611c99ef3c52": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5c9764f9ffejPXSFv1bAVklBu",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": null
+    }
+  }
+}
