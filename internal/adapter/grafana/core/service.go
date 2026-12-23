@@ -533,6 +533,12 @@ func (b *Service) DiscoverAPIGroup(group string) (*APIGroupInfo, error) {
 	if err != nil {
 		return nil, err
 	}
+	if strings.Contains(info.PreferredVersion, "alpha") {
+		slog.Warn("API group preferred version is alpha and subject to breaking changes between Grafana releases",
+			"group", group,
+			"version", info.PreferredVersion,
+		)
+	}
 	b.discoveredGroups.Set(group, info, ttlcache.DefaultTTL)
 	return info, nil
 }
