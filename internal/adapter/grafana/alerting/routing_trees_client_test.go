@@ -35,13 +35,15 @@ func newTestAlertingService(t *testing.T, serverURL string) *serviceImpl {
 		Global: &configDomain.AppGlobals{RetryCount: 1, RetryDelay: "5ms"},
 	}
 
-	return &serviceImpl{
+	impl := &serviceImpl{
 		Service: core.Service{
 			GdgConfig:   gdgConfig,
 			GrafanaConf: grafanaConf,
 			Resources:   resources.NewHelpers(),
 		},
 	}
+	impl.InitDiscoveryCache()
+	return impl
 }
 
 // TestRoutingTreeClient_DiscoversPreferredVersion verifies that the dynamic

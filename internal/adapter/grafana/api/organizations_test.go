@@ -33,12 +33,14 @@ func newTestDashNGo(t *testing.T, serverURL string, token string) *DashNGoImpl {
 		Global: &configDomain.AppGlobals{RetryCount: 1, RetryDelay: "5ms"},
 	}
 
-	return &DashNGoImpl{
+	impl := &DashNGoImpl{
 		Service: core.Service{
 			GdgConfig:   gdgConfig,
 			GrafanaConf: grafanaConf,
 		},
 	}
+	impl.InitDiscoveryCache()
+	return impl
 }
 
 // orgHandler stands up a fake /api/org endpoint reporting the given org.

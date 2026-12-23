@@ -59,12 +59,14 @@ func newTestDashboardService(t *testing.T, serverURL string, mode authMode) *Das
 		Global: &configDomain.AppGlobals{RetryCount: 1, RetryDelay: "5ms"},
 	}
 
-	return &DashboardServiceImpl{
+	impl := &DashboardServiceImpl{
 		Service: core.Service{
 			GdgConfig:   gdgConfig,
 			GrafanaConf: grafanaConf,
 		},
 	}
+	impl.InitDiscoveryCache()
+	return impl
 }
 
 // TestK8sNamespace_TokenAuth_ResolvesViaCurrentOrg verifies that, for token
