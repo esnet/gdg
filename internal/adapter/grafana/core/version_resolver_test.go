@@ -13,9 +13,29 @@ import (
 // for ResolveAPIVersion (which only needs to issue GET /apis).
 func newMinimalService(grafanaURL string) Service {
 	v := viper.New() // must be non-nil; IgnoreSSL calls GetViperConfig().GetBool(...)
-	return Service{
+	svc := Service{
 		GrafanaConf: &configDomain.GrafanaConfig{URL: grafanaURL},
 		GdgConfig:   &configDomain.GDGAppConfiguration{ViperConfig: v},
+	}
+	svc.InitDiscoveryCache()
+	return svc
+}
+
+func TestVersionComponent(t *testing.T) {
+	tests := []struct {
+		input string
+		want  string
+	}{
+		{"notifications.alerting.grafana.app/v1beta1", "v1beta1"},
+		{"v1beta1", "v1beta1"},
+		{"", ""},
+		{"x/y/z", ""},
+		{"group/", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.input, func(t *testing.T) {
+			require.Equal(t, tt.want, versionComponent(tt.input))
+		})
 	}
 }
 

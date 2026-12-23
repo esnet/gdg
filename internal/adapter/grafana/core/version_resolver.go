@@ -42,11 +42,22 @@ func (b *Service) ResolveAPIVersion(desc domain.ResourceDescriptor, manifestVers
 
 // versionComponent extracts the version part from a "group/version" string.
 // If there is no slash, the input is returned as-is (already a bare version).
+// If the input contains more than one slash it is not a valid group/version
+// string; an empty string is returned so callers fall back to the preferred
+// server version.
 func versionComponent(apiVersion string) string {
-	for i := len(apiVersion) - 1; i >= 0; i-- {
-		if apiVersion[i] == '/' {
-			return apiVersion[i+1:]
+	slash := -1
+	for i, c := range apiVersion {
+		if c == '/' {
+			if slash != -1 {
+				// More than one slash — malformed input.
+				return ""
+			}
+			slash = i
 		}
 	}
-	return apiVersion
+	if slash == -1 {
+		return apiVersion
+	}
+	return apiVersion[slash+1:]
 }

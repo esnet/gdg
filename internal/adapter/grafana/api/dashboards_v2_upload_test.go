@@ -220,7 +220,9 @@ func newUploadTestService(t *testing.T, serverURL string) *DashboardServiceImpl 
 		Resources:   resources.NewHelpers(),
 		Storage:     storage.NewLocalStorage(context.Background()),
 	}
-	return &DashboardServiceImpl{Service: svc}
+	impl := &DashboardServiceImpl{Service: svc}
+	impl.InitDiscoveryCache()
+	return impl
 }
 
 // ---------------------------------------------------------------------------

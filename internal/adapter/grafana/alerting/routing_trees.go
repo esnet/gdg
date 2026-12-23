@@ -209,18 +209,26 @@ func (a *serviceImpl) UploadRoutingTrees(name string) ([]string, error) {
 		uploaded = append(uploaded, treeName)
 	}
 
-	// Prune: remove server-side trees with no local file. Use the preferred
-	// server version for the prune client (no manifest to read from).
-	pruneClient, _, _, err := a.routingTreeClient()
+	// Prune: remove server-side trees with no local file. Build one client here
+	// (preferred server version) and reuse it for both the list and the deletes,
+	// avoiding a redundant discovery+client construction inside ListRoutingTrees.
+	pruneClient, _, pruneAPIVersion, err := a.routingTreeClient()
 	if err != nil {
 		return uploaded, fmt.Errorf("unable to build client for routing tree prune step: %w", err)
 	}
-	serverTrees, err := a.ListRoutingTrees(name)
-	if err != nil {
-		return uploaded, fmt.Errorf("unable to list routing trees to prune orphaned entries: %w", err)
+	serverList, listErr := pruneClient.List(ctx, metav1.ListOptions{})
+	if listErr != nil {
+		return uploaded, fmt.Errorf("unable to list routing trees to prune orphaned entries: %w", listErr)
 	}
-	for _, tree := range serverTrees {
-		treeName := tree.Name()
+	for i := range serverList.Items {
+		gdg := &domain.RoutingTreeGdg{ResourceEnvelope: domain.ResourceEnvelope[map[string]any]{
+			Resource:      serverList.Items[i].Object,
+			GdgApiVersion: pruneAPIVersion,
+		}}
+		treeName := gdg.Name()
+		if name != "" && treeName != name {
+			continue
+		}
 		if treeName == "" || local[treeName] {
 			continue
 		}

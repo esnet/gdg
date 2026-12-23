@@ -69,6 +69,26 @@ type Service struct {
 	discoveredGroups *ttlcache.Cache[string, *APIGroupInfo]
 }
 
+// newGroupsCache allocates the TTL cache used by DiscoverAPIGroup. Called from
+// NewService and from test helpers that construct a Service as a struct literal.
+// Exported as NewGroupsCache so out-of-package test helpers can initialise the
+// field without bypassing NewService.
+func newGroupsCache() *ttlcache.Cache[string, *APIGroupInfo] {
+	return ttlcache.New[string, *APIGroupInfo](
+		ttlcache.WithTTL[string, *APIGroupInfo](apiVersionCacheTTL),
+		ttlcache.WithDisableTouchOnHit[string, *APIGroupInfo](),
+	)
+}
+
+// InitDiscoveryCache initialises discoveredGroups if it is nil. Call this on
+// Service values constructed as struct literals (e.g. in tests) rather than
+// via NewService, so that DiscoverAPIGroup never dereferences a nil cache.
+func (b *Service) InitDiscoveryCache() {
+	if b.discoveredGroups == nil {
+		b.discoveredGroups = newGroupsCache()
+	}
+}
+
 // NewService constructs a Service from the given dependencies.
 func NewService(
 	gdgConfig *configDomain.GDGAppConfiguration,
@@ -89,6 +109,7 @@ func NewService(
 		Resources:      resources,
 		LookupResolver: lookupResolver,
 		LookupSvc:      lookupSvc,
+		discoveredGroups: newGroupsCache(),
 	}
 }
 
@@ -505,12 +526,6 @@ func (b *Service) DiscoverAPIGroupVersion(group, fallback string) string {
 // implementation decodes into the standard metav1.APIGroupList type, so the
 // migration to the discovery client is mechanical once the conflict is resolved.
 func (b *Service) DiscoverAPIGroup(group string) (*APIGroupInfo, error) {
-	if b.discoveredGroups == nil {
-		b.discoveredGroups = ttlcache.New[string, *APIGroupInfo](
-			ttlcache.WithTTL[string, *APIGroupInfo](apiVersionCacheTTL),
-			ttlcache.WithDisableTouchOnHit[string, *APIGroupInfo](),
-		)
-	}
 	if item := b.discoveredGroups.Get(group); item != nil {
 		return item.Value(), nil
 	}

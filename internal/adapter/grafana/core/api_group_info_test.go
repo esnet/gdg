@@ -89,6 +89,13 @@ func TestBestServedVersion(t *testing.T) {
 			manifestVersion: "garbage",
 			want:            "v1",
 		},
+		{
+			name:            "empty served list falls back to preferred",
+			served:          []string{},
+			preferred:       "v1",
+			manifestVersion: "v1beta1",
+			want:            "v1",
+		},
 	}
 
 	for _, tt := range tests {
