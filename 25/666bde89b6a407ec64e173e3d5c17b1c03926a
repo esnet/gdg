@@ -1,0 +1,34 @@
+internal/adapter/grafana/api/dashboards_v2_upload_test.go
+  s_6a611c99ef3c52::t_5808161eb85a4a 223-225
+internal/adapter/grafana/alerting/routing_trees_client_test.go
+  s_6a611c99ef3c52::t_76e1ef8903f3f3 38,45-46
+internal/adapter/grafana/alerting/routing_trees.go
+  s_6a611c99ef3c52::t_ceeae969685dcd 212-215,219-221,223-231
+internal/adapter/grafana/api/organizations_test.go
+  s_6a611c99ef3c52::t_bf4763f4c5484d 36,42-43
+internal/adapter/grafana/api/dashboards_v2_client_test.go
+  s_6a611c99ef3c52::t_cd84b5c2de7ff5 62,68-69
+internal/adapter/grafana/core/service.go
+  s_6a611c99ef3c52::t_e7d6540c7e7c19 74-75,81-82
+  s_6a611c99ef3c52::t_45059184d27407 112
+  s_6a611c99ef3c52::t_62c9fd6d58c729 83-89
+  s_6a611c99ef3c52::t_f5335a9d8544db 72-73,76-80,90-91
+internal/adapter/grafana/core/version_resolver_test.go
+  s_6a611c99ef3c52::t_c570d0fc139e8c 16,20-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "25666bde89b6a407ec64e173e3d5c17b1c03926a",
+  "prompts": {},
+  "sessions": {
+    "s_6a611c99ef3c52": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5c9764f9ffejPXSFv1bAVklBu",
+        "model": "anthropic/claude-sonnet"
+      },
+      "human_author": null
+    }
+  }
+}
