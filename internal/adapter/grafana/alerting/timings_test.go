@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 
@@ -473,4 +474,89 @@ func TestUploadAlertTimings_PruneRespectsNameFilter(t *testing.T) {
 	assert.Equal(t, []string{base64Name("orphan-in-scope")}, state.deleted)
 	_, stillExists := state.items[base64Name("orphan-out-of-scope")]
 	assert.True(t, stillExists, "intervals outside the name filter must not be pruned")
+}
+
+// ---------------------------------------------------------------------------
+// Manifest-driven version resolution tests
+// ---------------------------------------------------------------------------
+
+// writeTimeIntervalFileWithVersion writes a time interval file with a specific gdg_api_version.
+func writeTimeIntervalFileWithVersion(t *testing.T, svc *serviceImpl, name string, intervalCount int, gdgApiVersion string) {
+	t.Helper()
+	gdg := &domain.TimeIntervalGdg{
+		Resource:      timeIntervalItem(name, intervalCount),
+		GdgApiVersion: gdgApiVersion,
+	}
+	raw, err := json.Marshal(gdg)
+	require.NoError(t, err)
+	filePath := svc.Resources.BuildResourcePath(svc.GrafanaConf, name, domain.TimeIntervalResource, true, false)
+	require.NoError(t, svc.Storage.WriteFile(filePath, raw))
+}
+
+// TestUploadAlertTimings_ManifestVersionResolution verifies that when the
+// manifest declares a version that the server no longer serves (v1alpha1),
+// the upload uses the closest matching served version (v1beta1).
+func TestUploadAlertTimings_ManifestVersionResolution(t *testing.T) {
+	var capturedPaths []string
+	var mu sync.Mutex
+
+	// Server no longer serves v1alpha1 — only v1beta1; preferred is v1beta1.
+	server := versionCapturingServer(t,
+		[]string{"v1beta1"},
+		"v1beta1",
+		&capturedPaths,
+		&mu,
+	)
+	svc := newTestUploadTimingsService(t, server.URL)
+
+	manifestVersion := domain.TimeIntervalGroup + "/v1alpha1"
+	writeTimeIntervalFileWithVersion(t, svc, "after-hours", 1, manifestVersion)
+
+	uploaded, err := svc.UploadAlertTimings("")
+
+	require.NoError(t, err)
+	require.Equal(t, []string{"after-hours"}, uploaded)
+
+	mu.Lock()
+	defer mu.Unlock()
+	for _, entry := range capturedPaths {
+		if strings.Contains(entry, "POST:") && strings.Contains(entry, "timeintervals") {
+			assert.Contains(t, entry, "/v1beta1/", "upload must use resolved version v1beta1, not manifest version v1alpha1")
+			return
+		}
+	}
+	t.Errorf("no time interval POST path captured; got: %v", capturedPaths)
+}
+
+// TestUploadAlertTimings_ExactManifestVersion verifies that when the manifest
+// declares a version that the server still serves, it is used exactly.
+func TestUploadAlertTimings_ExactManifestVersion(t *testing.T) {
+	var capturedPaths []string
+	var mu sync.Mutex
+
+	server := versionCapturingServer(t,
+		[]string{"v1beta1"},
+		"v1beta1",
+		&capturedPaths,
+		&mu,
+	)
+	svc := newTestUploadTimingsService(t, server.URL)
+
+	manifestVersion := domain.TimeIntervalGroup + "/v1beta1"
+	writeTimeIntervalFileWithVersion(t, svc, "after-hours", 1, manifestVersion)
+
+	uploaded, err := svc.UploadAlertTimings("")
+
+	require.NoError(t, err)
+	require.Equal(t, []string{"after-hours"}, uploaded)
+
+	mu.Lock()
+	defer mu.Unlock()
+	for _, entry := range capturedPaths {
+		if strings.Contains(entry, "POST:") && strings.Contains(entry, "timeintervals") {
+			assert.Contains(t, entry, "/v1beta1/", "exact manifest version must be used as-is")
+			return
+		}
+	}
+	t.Errorf("no time interval POST path captured; got: %v", capturedPaths)
 }

@@ -15,13 +15,11 @@ const (
 )
 
 // TimeIntervalGdg is the GDG-internal wrapper around a K8s TimeInterval resource.
-// Resource holds the raw unstructured object exactly as returned by the App
-// Platform API (metadata, spec with its time_intervals list, etc.), so no
-// hand-written schema is required to round-trip it to disk.
-// GdgApiVersion records the API version in use at download time.
+// It embeds ResourceEnvelope[map[string]any] so the Resource and GdgApiVersion
+// fields are promoted — existing code using t.Resource and t.GdgApiVersion
+// continues to work unchanged.
 type TimeIntervalGdg struct {
-	Resource      map[string]any `json:"resource"`
-	GdgApiVersion string         `json:"gdg_api_version"`
+	ResourceEnvelope[map[string]any]
 }
 
 // Name returns the human-readable name from spec.name. Grafana's App Platform
